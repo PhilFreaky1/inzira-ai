@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>INZIRA AI • Account</title>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body data-page="account">
   <header class="topbar">
@@ -18,6 +18,14 @@
   </header>
 
   <main class="auth-shell">
+    <div class="auth-hero">
+      <div class="auth-hero-mark">IZ</div>
+      <div>
+        <h2 id="accWelcome">Your INZIRA AI space</h2>
+        <p id="accRoleHint">Manage your profile and open the tools your role allows.</p>
+        <div class="hero-chips"><span id="accChipRole">Role-based</span><span>Secure session</span><span>Kigali · Rwanda</span></div>
+      </div>
+    </div>
     <section class="auth-card wide">
       <div class="auth-eyebrow">ACCOUNT MANAGEMENT</div>
       <h2>My account</h2>
@@ -25,6 +33,14 @@
         <div><span>Role</span><b id="accRole">—</b></div>
         <div><span>Member since</span><b id="accSince">—</b></div>
       </div>
+      <h3>Your workspace</h3>
+      <div class="quick-grid">
+        <a class="quick-card" href="/" data-roles="Admin,Traffic Officer"><span class="quick-icon">🚦</span><b>Command dashboard</b><span>Corridor view and controls allowed for your role.</span></a>
+        <a class="quick-card" href="/hospital" data-roles="Hospital"><span class="quick-icon">🏥</span><b>Hospital ER board</b><span>Triage, patient priority and ER countdown.</span></a>
+        <a class="quick-card" href="/driver" data-roles="Driver"><span class="quick-icon">🚑</span><b>Driver companion</b><span>Ambulance route guidance and corridor status.</span></a>
+        <a class="quick-card" href="/verify" data-roles="Admin,Traffic Officer,Hospital,Public User"><span class="quick-icon">🔎</span><b>Verify a violation</b><span>Check a plate or an Irembo reference.</span></a>
+      </div>
+      <div class="trust-note">Safety gate: this deployment is simulation-only. No real traffic lights or emergency services are linked.</div>
       <form id="profileForm">
         <div class="auth-grid">
           <label>Full name<input id="accName" type="text" required minlength="2" maxlength="80"></label>
@@ -61,6 +77,6 @@
   </main>
 
   <script src="common.js?v=3"></script>
-  <script src="auth.js?v=3"></script>
+  <script src="auth.js?v=4"></script>
 </body>
 </html>

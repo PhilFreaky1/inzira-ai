@@ -347,7 +347,45 @@ body.public-demo #portalAppeal { opacity: .42; cursor: not-allowed; }
   background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
   border-radius: 8px; padding: 7px 9px; font-size: 12px;
 }
+/* ---- Welcoming, role-aware account space (no new dashboard) ---- */
+.auth-hero {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+  padding: 16px 18px; border: 1px solid rgba(67, 226, 208, .28); border-radius: 14px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(67, 226, 208, .16), transparent 55%),
+    linear-gradient(135deg, #0d1c2b, #0a1420);
+}
+.auth-hero-mark {
+  width: 42px; height: 42px; flex: 0 0 auto; border-radius: 12px;
+  display: grid; place-items: center; font-size: 12px; font-weight: 900;
+  color: #061018; background: linear-gradient(135deg, var(--green), var(--cyan));
+  box-shadow: 0 0 20px rgba(67, 226, 208, .3);
+}
+.auth-hero h2 { font-size: 20px; margin: 0 0 4px; }
+.auth-hero p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.hero-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.hero-chips span {
+  font-size: 10px; font-weight: 700; letter-spacing: .03em; color: #9dd4ff;
+  border: 1px solid rgba(91, 184, 255, .35); border-radius: 999px; padding: 3px 9px;
+}
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 22px; }
+.quick-card {
+  display: flex; flex-direction: column; gap: 5px; min-height: 86px;
+  padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px;
+  background: #0a111c; text-decoration: none; color: var(--text);
+  transition: border-color .18s ease, transform .18s ease, background .18s ease;
+}
+.quick-card:hover { border-color: var(--cyan); background: #0e1a29; transform: translateY(-2px); }
+.quick-card .quick-icon { font-size: 17px; line-height: 1; }
+.quick-card b { font-size: 13px; }
+.quick-card span:last-child { font-size: 11px; line-height: 1.45; color: var(--muted); }
+.trust-note {
+  margin: 2px 0 20px; padding: 10px 12px; font-size: 11px; line-height: 1.5;
+  color: #ffe9b0; border: 1px solid rgba(255, 200, 87, .3);
+  border-radius: 9px; background: rgba(255, 200, 87, .07);
+}
 @media (max-width: 620px) {
-  .auth-grid, .account-facts { grid-template-columns: 1fr; }
+  .auth-grid, .account-facts, .quick-grid { grid-template-columns: 1fr; }
   .auth-bar-links { margin-left: 0; }
+  .auth-hero { padding: 14px; }
 }

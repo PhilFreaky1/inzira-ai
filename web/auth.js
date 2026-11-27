@@ -5,6 +5,14 @@
   var auth = window.inziraAuth;
   var page = document.body.getAttribute("data-page") || "";
 
+  var ROLE_HINTS = {
+    "Admin": "Full command access: dashboard, corridors, verification and account roles.",
+    "Traffic Officer": "RNP tools: command dashboard, violation verification and event logging.",
+    "Hospital": "ER tools: triage board, patient priority and hospital sync.",
+    "Driver": "Driver companion: ambulance route guidance and corridor status.",
+    "Public User": "Verify a violation, appeal a record and follow corridor status."
+  };
+
   function el(id) { return document.getElementById(id); }
 
   function message(id, text, ok) {
@@ -152,6 +160,14 @@
         return;
       }
       var user = state.user;
+      var first = String(user.full_name || "").trim().split(/\s+/)[0];
+      var welcome = el("accWelcome");
+      if (welcome) welcome.textContent = "Welcome back, " + (first || "there") + ".";
+      var hint = el("accRoleHint");
+      if (hint) hint.textContent = ROLE_HINTS[user.role] ||
+        "Manage your profile and open the tools your role allows.";
+      var chip = el("accChipRole");
+      if (chip) chip.textContent = auth.roleLabel ? auth.roleLabel(user.role) : user.role;
       el("accName").value = user.full_name || "";
       el("accEmail").value = user.email || "";
       el("accPhone").value = user.phone || "";
