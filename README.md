@@ -4,6 +4,15 @@ Sisitemu y'ikoranabuhanga rihanitse ku muhanda: **PCU-aware AI vision**, **LoRaW
 
 ## Icyo wakora mbere (iminota 2)
 
+Inzira yoroshye (project isanzwe, nta mashya):
+
+```powershell
+cd "C:\Users\MUBUGA TSS\Documents\Default Project\ingabo-traffic-ai"
+.\START.ps1 -OpenBrowser
+```
+
+Cyangwa intambwe ku yindi:
+
 ```powershell
 cd "C:\Users\MUBUGA TSS\Documents\Default Project\ingabo-traffic-ai"
 
