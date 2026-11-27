@@ -237,6 +237,7 @@
   // ---------------------------------------------------------------- map ---
   function initMap() {
     const roads = el("roads");
+    if (!roads || !el("labels")) return; // real Leaflet map replaced the schematic SVG
     for (const road of ROADS) {
       const points = road.map(([lat, lon]) => { const p = project(lat, lon); return `${p.x},${p.y}`; }).join(" ");
       roads.appendChild(svg("polyline", { points, class: "road-casing", "stroke-width": 15 }));
@@ -257,11 +258,14 @@
   function render() {
     const corridor = el("corridor"); const signals = el("signals");
     const units = el("units"); const violations = el("violations");
-    corridor.replaceChildren(); signals.replaceChildren(); units.replaceChildren(); violations.replaceChildren();
-    placedLabels = staticLabelRects.slice();
-    occupiedRects = [];
+    const schematic = !!(corridor && signals && units && violations);
+    if (schematic) {
+      corridor.replaceChildren(); signals.replaceChildren(); units.replaceChildren(); violations.replaceChildren();
+      placedLabels = staticLabelRects.slice();
+      occupiedRects = [];
+    }
 
-    for (const [id, sig] of Object.entries(state.signals)) {
+    if (schematic) for (const [id, sig] of Object.entries(state.signals)) {
       const mapId = sig.j_id || id;
       if (!JUNCTIONS.some((j) => j.id === mapId)) continue;
       const j = junction(mapId); const p = project(j.lat, j.lon);
@@ -283,7 +287,7 @@
       }
     }
 
-    for (const unit of Object.values(state.units)) {
+    if (schematic) for (const unit of Object.values(state.units)) {
       const p = project(unit.lat, unit.lon);
       const color = unit.emergency ? "#5bb8ff" : "#43e2d0";
       occupiedRects.push(markerRect(p.x, p.y, 14));
@@ -296,7 +300,7 @@
         `${unit.id} · ${Math.round(unit.speed || 0)} km/h`, "unit-label");
     }
 
-    for (const v of state.violations.slice(0, 3)) {
+    if (schematic) for (const v of state.violations.slice(0, 3)) {
       if (v.lat == null || v.lon == null) continue;
       const p = project(v.lat, v.lon);
       occupiedRects.push(markerRect(p.x, p.y, 10));
@@ -760,7 +764,7 @@
   }
 
   async function setupRealMap(config) {
-    const target = el("realMap");
+    const target = el("map");
     const note = el("mapNote");
     if (!target || !note) return;
     const provider = String(config.map_provider || "leaflet").toLowerCase();
@@ -779,8 +783,10 @@
         if (!window.L) throw new Error("Leaflet ntiyageze");
         realMapApi = "leaflet";
         realMap = window.L.map(target, { center: [-1.938, 30.06], zoom: 10 });
-        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap contributors", maxZoom: 19,
+        window.L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> '
+            + '&copy; <a href="https://carto.com/attributions">CARTO</a>',
+          subdomains: "abcd", maxZoom: 19,
         }).addTo(realMap);
         realRoute = window.L.polyline(
           routeCoords().map(([lng, lat]) => [lat, lng]),
@@ -824,7 +830,6 @@
         fitRoute();
       }
       target.hidden = false;
-      el("map").setAttribute("hidden", "");
       note.hidden = true;
       syncRealMap();
     } catch (error) {

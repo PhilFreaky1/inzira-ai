@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="rw">
+<html lang="rw" translate="no">
 <head>
   <meta charset="utf-8">
+  <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>INZIRA AI • Rwanda National Command</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -52,25 +53,7 @@
         </div>
       </div>
 
-      <svg id="map" viewBox="0 0 1000 700" role="img" aria-label="Kigali traffic map">
-        <defs>
-          <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
-            <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#1b2b3d" stroke-width="1"/>
-          </pattern>
-          <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
-            <feGaussianBlur stdDeviation="7" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
-        <rect width="1000" height="700" fill="#0b1420"/>
-        <rect width="1000" height="700" fill="url(#grid)"/>
-        <g id="roads"></g>
-        <g id="corridor"></g>
-        <g id="signals"></g>
-        <g id="units"></g>
-        <g id="violations"></g>
-        <g id="labels"></g>
-      </svg>
+      <div id="map" class="real-map" role="img" aria-label="Real map of the Kayonza–Rwamagana–Kigali corridor"></div>
 
       <section class="corridor-strip">
         <div class="panel-head compact">
@@ -83,8 +66,6 @@
             <span class="chip small">Saved <b id="savedTxt">0 min</b></span>
           </div>
         </div>
-        <svg id="corridorMap" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="National emergency corridor"></svg>
-        <div id="realMap" class="real-map" hidden aria-label="Real map of Kayonza–Rwamagana–Kigali corridor"></div>
         <div id="mapNote" class="map-note" hidden></div>
         <div class="ussd-line">
           <span class="ussd-code">📱 *801#</span>
@@ -181,6 +162,6 @@
   </footer>
 
   <script src="common.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
