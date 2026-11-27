@@ -153,22 +153,23 @@ def init_db() -> None:
     password = os.environ.get("INZIRA_ADMIN_PASSWORD")
     if email and password:
         normalized = normalize_email(email)
-        salt = secrets.token_bytes(16).hex()
-        digest = hash_password(password, salt)
+        created = False
         with _db() as db:
             row = db.execute("SELECT id FROM users WHERE email=?", (normalized,)).fetchone()
-            if row:
-                db.execute(
-                    "UPDATE users SET role=?, password_hash=?, salt=? WHERE id=?",
-                    (ADMIN, digest, salt, row["id"]),
-                )
-            else:
+            if not row:
+                # Bootstrap ONCE. Never overwrite an existing admin password:
+                # deployments restart often, and a reset would silently lock out
+                # the real operator and invalidate their account history.
+                salt = secrets.token_bytes(16).hex()
+                digest = hash_password(password, salt)
                 db.execute(
                     "INSERT INTO users(full_name,email,phone,password_hash,salt,role,created_at) "
                     "VALUES(?,?,?,?,?,?,?)",
                     ("INZIRA Administrator", normalized, None, digest, salt, ADMIN, _now()),
                 )
-        audit(None, "bootstrap_admin", normalized, "server")
+                created = True
+        if created:
+            audit(None, "bootstrap_admin", normalized, "server")
 
 
 def normalize_email(value: str) -> str:

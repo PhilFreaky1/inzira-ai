@@ -1,0 +1,46 @@
+# INZIRA AI — persistent operator deployment.
+# Paid plan + disk keeps BOTH SQLite databases across restarts and redeploys.
+# Deploy with: New + > Blueprint > Blueprint Path = render.prod.yaml
+# or https://render.com/deploy?repo=<your-repo>&path=render.prod.yaml
+#
+# Do NOT set INZIRA_LIVE_MODE=1 until RURA/RNP/MININFRA authorisation exists
+# and real GPS + PCU feeds have been verified. The yellow safety banner stays
+# until then, by design.
+
+services:
+  - type: web
+    name: inzira-ai-live
+    runtime: python
+    plan: starter
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    disk:
+      name: inzira-data
+      mountPath: /var/data/inzira
+      sizeGB: 1
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: INZIRA_PUBLIC_DEMO
+        value: "1"
+      - key: INZIRA_NO_UDP
+        value: "1"
+      - key: INZIRA_MAP_PROVIDER
+        value: leaflet
+      - key: INZIRA_USERS_DB
+        value: /var/data/inzira/inzira_ai_users.db
+      - key: INZIRA_DB_FILE
+        value: /var/data/inzira/inzira_ai_national.db
+      - key: INZIRA_ADMIN_EMAIL
+        value: admin@inzira.local
+      # Generated once; change it in the Render Dashboard after first login.
+      - key: INZIRA_ADMIN_PASSWORD
+        generateValue: true
+      # Unset = ingest disabled. Fill in only when the real feeds exist.
+      - key: INZIRA_GPS_TOKEN
+        sync: false
+      - key: INZIRA_TRAFFIC_TOKEN
+        sync: false

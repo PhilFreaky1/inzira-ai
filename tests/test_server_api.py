@@ -519,6 +519,30 @@ class AccountSecurityTests(unittest.TestCase):
         self.assertTrue(any(user["email"] == "admin@inzira.test"
                             for user in auth.list_users()))
 
+    def test_bootstrap_never_resets_an_existing_admin_password(self):
+        path = os.path.join(tempfile.gettempdir(), "inzira_bootstrap_%d.db" % os.getpid())
+        try:
+            with mock.patch.object(auth, "DB_FILE", path):
+                with mock.patch.dict(os.environ, {
+                    "INZIRA_ADMIN_EMAIL": "safe@inzira.test",
+                    "INZIRA_ADMIN_PASSWORD": "FirstPass123!",
+                }):
+                    auth.init_db()
+                self.assertTrue(auth.login("safe@inzira.test", "FirstPass123!")["ok"])
+                with mock.patch.dict(os.environ, {
+                    "INZIRA_ADMIN_EMAIL": "safe@inzira.test",
+                    "INZIRA_ADMIN_PASSWORD": "SecondPass123!",
+                }):
+                    auth.init_db()
+                self.assertTrue(auth.login("safe@inzira.test", "FirstPass123!")["ok"])
+                self.assertFalse(auth.login("safe@inzira.test", "SecondPass123!")["ok"])
+        finally:
+            for suffix in ("", "-wal", "-shm"):
+                try:
+                    os.remove(path + suffix)
+                except OSError:
+                    pass
+
 
 if __name__ == "__main__":
     unittest.main()

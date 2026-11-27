@@ -1,0 +1,30 @@
+# INZIRA AI — safe public/pilot deployment on Render.
+# Free plan: great for a stakeholder demo. The filesystem is ephemeral, so
+# SQLite accounts reset on restart. Use render.prod.yaml for persistent accounts.
+
+services:
+  - type: web
+    name: inzira-ai
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: INZIRA_PUBLIC_DEMO
+        value: "1"
+      - key: INZIRA_SIMULATE
+        value: "1"
+      - key: INZIRA_NO_UDP
+        value: "1"
+      - key: INZIRA_MAP_PROVIDER
+        value: leaflet
+      - key: INZIRA_ADMIN_EMAIL
+        value: admin@inzira.local
+      # Render generates a strong password once. Read it in Dashboard > Environment.
+      - key: INZIRA_ADMIN_PASSWORD
+        generateValue: true

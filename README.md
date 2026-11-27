@@ -167,33 +167,49 @@ data privacy) ziri muri `docs/ADMIN_OPERATIONS.md`. Icyiciro cya Pilot na
 Public launch kiri muri `docs/DEPLOYMENT_STRATEGY.md`, n'urupapuro rwa demo
 rwo kwerekana abacamanza kiri muri `docs/PRESENTATION_CHECKLIST.md`.
 
-## Deploy kuri Render (Live URL mu minota 5)
+## Deploy kuri Render (Blueprint — URL nyayo mu minota 5)
 
 Folder yo muri mudasobwa ni `ingabo-traffic-ai`, ariko repository ya GitHub
 ishobora kwitwa `inzira-ai` — izina rya repo ntirihindura code.
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/YOUR_GITHUB_USERNAME/inzira-ai)
+
+> Simbuza `YOUR_GITHUB_USERNAME` muri link iri hejuru mbere yo kuyikanda.
+> Ntibishoboka kuyikoresha nta login ya GitHub/Render; intambwe zose ziri muri
+> `docs/RENDER_GO_LIVE.md`.
+
 1. `requirements.txt` ifite gusa `fastapi`, `uvicorn`, `pydantic`.
    Ibyo kamera / YOLO byerekezo biri muri `requirements-vision.txt` (ntibishyirwa kuri server).
-2. Upload code yose kuri GitHub repository `inzira-ai` (ntoheka `.db` files).
-3. Render → **New + → Web Service** → hitamo repository → **Python**.
-   - Build Command: `pip install -r requirements.txt`
-   - Start Command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-4. Environment Variables: `INZIRA_SIMULATE=1`, `INZIRA_NO_UDP=1`,
-   `INZIRA_PUBLIC_DEMO=1`, `INZIRA_ADMIN_EMAIL`, `INZIRA_ADMIN_PASSWORD`.
-   Ikarita nyayo ya Leaflet ikora nta yindi settings. Ushaka Mapbox ongera
+2. Hanga repo `inzira-ai` kuri GitHub (public, cyangwa private + Render GitHub App),
+   hanyuma muri folder iyi:
+
+   ```powershell
+   git remote set-url origin https://github.com/YOUR_GITHUB_USERNAME/inzira-ai.git
+   git push -u origin main
+   ```
+
+3. Render → **New + → Blueprint** → connect repo `inzira-ai` → branch `main`
+   → Blueprint Path `render.yaml` → **Deploy Blueprint**.
+   (Ukanda buto iri hejuru byuzuza izo ntambwe zose.)
+4. `render.yaml` yamaze gushyiramo Build Command
+   `pip install -r requirements.txt`, Start Command
+   `uvicorn main:app --host 0.0.0.0 --port $PORT`, `/api/health`, Leaflet, demo
+   read-only na `INZIRA_ADMIN_PASSWORD` yakozwe na Render. **Soma password muri
+   Render Dashboard → Environment → `INZIRA_ADMIN_PASSWORD`, hanyuma uyihindure.**
+5. Ikarita nyayo ya Leaflet ikora nta token. Ushaka Mapbox ongera
    `INZIRA_MAP_PROVIDER=mapbox` na `INZIRA_MAP_TOKEN=pk....`.
    `INZIRA_GPS_TOKEN` na `INZIRA_TRAFFIC_TOKEN` ubisige ari ubusa kugeza
    amakuru y'ukuri yemewe; `INZIRA_LIVE_MODE=1` izakuraho umurongo w'umuhondo.
-5. **Create Web Service** → uzabona `https://inzira-ai.onrender.com`.
 
-**Icyitonderwa cy'ingenzi kuri Free Render:** filesystem ya Free web service
-irahinduka (ephemeral). SQLite (`inzira_ai_users.db`, `inzira_ai_national.db`)
-iribagirwa kuri buri restart/redeploy cyangwa nyuma y'iminota 15 idakoreshwa.
-Kwemeza abakoresha babika konti yabo, koresha **paid service + persistent disk**
-cyangwa **Render Postgres** (izina rya Free Postgres rirangira nyuma y'iminsi 30).
-KubIREKA kuri demo/presentation ni byiza: Admin yongera kwizwa na env vars.
+**Persistent accounts:** `render.yaml` ni Free plan, filesystem irahinduka
+(ephemeral): konti ziribagirwa kuri buri restart. Kugira ngo konti zibike,
+koresha `render.prod.yaml` (paid `starter` + disk `/var/data/inzira`) nk'uko
+byanditswe muri `docs/RENDER_GO_LIVE.md`. Ntukemere `INZIRA_LIVE_MODE=1`
+kugeza RURA/RNP/MININFRA bemeye kandi feeds z'ukuri zapimwe.
 
-Kugenzura: `https://<url>/api/health`, `/demo`, `/login`, `/driver`, `/verify`.
+Kugenzura: `py -3 scripts/smoke_test.py https://<url>` hanyuma
+`/api/health`, `/demo`, `/login`, `/driver`, `/verify`. URL ntivugwa ko iri live
+kugeza smoke test ikozwe kuriyo URL nyayo.
 
 ### Ibyo byakosowe muri iyi version
 
@@ -214,7 +230,8 @@ Kugenzura: `https://<url>/api/health`, `/demo`, `/login`, `/driver`, `/verify`.
 
 ## Ibiri prototype (sibyo byose byarangiye)
 
-- Ikarita ni **stylized SVG** ya Kigali (coordinates z'igereranyo), si GIS ya RURA.
+- Ikarita ni **Leaflet + OpenStreetMap** (coordonnees nyayo, nta token). SVG ya
+  schematic iba gusa niba library y'ikarita yabujijwe; si GIS yemewe na RURA.
 - ANPR ikoresha OCR gusa niba Tesseract yashyizweho; muri demo ikoresha plate y'igereranyo.
 - Login/auth iriho ubu (session + CSRF + RBAC), ariko nta email/SMS verification ya account; email y'iyandikisha ntizapimwa kuri SMTP. TLS ni itandukaniro rya reverse proxy kuri deployment.
 - LoRa 433 MHz n'uburebure bwa antenna bigomba gupimwa mu kibuga (Kigali ifite inyubako nyinshi).
