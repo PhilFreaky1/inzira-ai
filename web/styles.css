@@ -1,3 +1,6 @@
+/* Role gating uses the hidden attribute on nav links; make it authoritative. */
+[hidden] { display: none !important; }
+
 :root {
   --bg: #070d15;
   --panel: #0f1a27;
@@ -48,6 +51,11 @@ body {
   font-size: 11px; line-height: 1.2; color: var(--muted); white-space: nowrap;
 }
 .status[hidden] { display: none !important; }
+.live-pill, .sim-pill {
+  font-size: 10px; font-weight: 800; letter-spacing: .04em; white-space: nowrap;
+  border-radius: 999px; padding: 3px 8px; border: 1px solid var(--line); color: var(--muted);
+}
+.live-pill { color: #35e08a; border-color: rgba(53, 224, 138, .5); background: rgba(53, 224, 138, .1); }
 #radioBadge { color: #9dd4ff; font-variant-numeric: tabular-nums; }
 a.status { text-decoration: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 7px; }
 a.status:hover { color: var(--cyan); border-color: var(--cyan); }

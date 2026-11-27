@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ff3b4e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>INZIRA AI • Moto &amp; Driver Alert</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
   <link rel="manifest" href="manifest.webmanifest">
   <style>
     body { background: #050b13; overscroll-behavior: none; }
@@ -75,15 +75,15 @@
     <p class="voice-line" id="voiceLine">Iyo uri muri 500 m y'inzira y'ubutabazi, ecran izaka itukura kandi ivuge mu Kinyarwanda: <b>"Hagarika! Inzira y'ubutabazi iri hafi — tega inzira."</b></p>
 
     <div class="links">
-      <a href="/">← Command dashboard</a>
-      <a href="/hospital">🏥 Hospital ER</a>
-      <a href="/verify">🔍 Verify fine</a>
-      <a href="/account">👤 Account</a>
+      <a href="/" data-roles="Admin,Traffic Officer">← Command dashboard</a>
+      <a href="/hospital" data-roles="Admin,Hospital">🏥 Hospital ER</a>
+      <a href="/verify" data-roles="Admin,Traffic Officer,Public User">🔍 Verify fine</a>
+      <a href="/account" data-roles="Admin,Traffic Officer,Hospital,Driver,Public User">👤 Account</a>
       <a href="/demo">🌍 Public demo</a>
     </div>
   </main>
 
-  <script src="common.js"></script>
+  <script src="common.js?v=3"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const value = (v, fallback) => (v === undefined || v === null || v === "" ? fallback : String(v));

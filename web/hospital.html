@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07111c">
   <title>INZIRA AI • Hospital ER Triage</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
   <link rel="manifest" href="manifest.webmanifest">
   <style>
     body { background: #050b13; }
@@ -110,15 +110,15 @@
     </section>
 
     <div class="er-links">
-      <a href="/">← Command dashboard</a>
-      <a href="/driver">📱 Driver view</a>
-      <a href="/verify">🔍 Irembo / RNP verification</a>
-      <a href="/account">👤 Account</a>
+      <a href="/" data-roles="Admin,Traffic Officer">← Command dashboard</a>
+      <a href="/driver" data-roles="Admin,Driver">📱 Driver view</a>
+      <a href="/verify" data-roles="Admin,Traffic Officer,Public User">🔍 Irembo / RNP verification</a>
+      <a href="/account" data-roles="Admin,Traffic Officer,Hospital,Driver,Public User">👤 Account</a>
       <a href="/demo">🌍 Public demo</a>
     </div>
   </main>
 
-  <script src="common.js"></script>
+  <script src="common.js?v=3"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const text = (value, fallback) => (value === undefined || value === null || value === "" ? fallback : String(value));

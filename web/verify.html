@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>INZIRA AI • Irembo / RNP Verification</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
   <style>
     .verify-hero { max-width: 880px; margin: 34px auto; padding: 0 18px; }
     .verify-hero h1 { font-size: 26px; margin: 0 0 8px; }
@@ -27,8 +27,8 @@
       </div>
     </div>
     <div class="auth-bar-links" style="display:flex; gap:12px; margin-left:auto;">
-      <a class="back-link" href="/">← Command dashboard</a>
-      <a class="back-link" href="/account">Account</a>
+      <a class="back-link" href="/" data-roles="Admin,Traffic Officer">← Command dashboard</a>
+      <a class="back-link" href="/account" data-roles="Admin,Traffic Officer,Hospital,Driver,Public User">Account</a>
     </div>
   </header>
 
@@ -64,7 +64,7 @@
     <p><a class="btn ghost small" href="/api/export_rnp" download>Download RNP evidence CSV</a></p>
   </main>
 
-  <script src="common.js"></script>
+  <script src="common.js?v=3"></script>
   <script>
     function renderRecords(records) {
       const box = document.getElementById("portalResult");

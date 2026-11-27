@@ -19,10 +19,14 @@ with a small closed group.
 1. Deploy the app on a server with HTTPS (Render, or the on-site Raspberry Pi
    for LoRa). Set `INZIRA_SIMULATE=0` only when real GPS devices are present;
    during dry runs keep `INZIRA_SIMULATE=1`.
-2. Set `INZIRA_GPS_TOKEN` and send real positions to `/api/gps` every second.
-   Keep `INZIRA_NO_UDP=0` **only** on the local machine that can reach UDP 5005.
-3. Optionally set `INZIRA_MAP_PROVIDER` + `INZIRA_MAP_TOKEN` so operators see
-   the actual Kayonza–Rwamagana–Kigali road geometry.
+2. Keep `INZIRA_GPS_TOKEN` **unset** until real devices are issued (current
+   decision: no GPS hardware yet). When the pilot devices arrive, set it and
+   send real positions to `/api/gps` every second. Keep `INZIRA_NO_UDP=0`
+   **only** on the local machine that can reach UDP 5005.
+3. The real map runs by default (Leaflet + OpenStreetMap, no token). For
+   Mapbox, set `INZIRA_MAP_PROVIDER=mapbox` + `INZIRA_MAP_TOKEN=pk....`
+   (domain-restricted public token). Operators then see actual Kayonza–
+   Rwamagana–Kigali road geometry instead of the schematic grid.
 4. Create and verify accounts (see `docs/ADMIN_OPERATIONS.md`). Never share
    one account between drivers.
 5. Run the smoke test: `py -3 scripts/smoke_test.py https://<pilot-url>`.
@@ -55,7 +59,9 @@ with a small closed group.
    stay forbidden. Do not expose raw ambulance GPS to the public in phase 1.
 5. Obtain written RURA / RNP / MININFRA approval before any signal controller
    or SAMU 912 webhook is connected. Until then all integrations are safe
-   no-ops and the **SIMULATION ONLY** banner stays.
+   no-ops and the **SIMULATION ONLY** banner stays. It becomes a LIVE bar only
+   when `INZIRA_LIVE_MODE=1`, `INZIRA_SIMULATE=0`, GPS and traffic tokens are
+   both configured, and authorisation exists.
 
 ### Launch-day checklist
 - [ ] Domain HTTPS + `Secure` cookies verified from a phone on mobile data.

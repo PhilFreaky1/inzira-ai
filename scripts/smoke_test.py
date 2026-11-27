@@ -72,7 +72,9 @@ try:
 except json.JSONDecodeError:
     config = {}
 check("GET /api/config", code == 200 and "map_provider" in config
-      and config.get("gps_endpoint") == "/api/gps", str(config))
+      and config.get("gps_endpoint") == "/api/gps"
+      and config.get("traffic_endpoint") == "/api/traffic"
+      and config.get("map_provider") in ("leaflet", "mapbox", "google"), str(config))
 
 fetch("/demo")
 code, home = fetch("/")
@@ -103,7 +105,10 @@ for path, needle in (
     ("/manifest.webmanifest", "start_url"),
 ):
     code, body = fetch(path)
-    check("GET " + path, code == 200 and needle in body)
+    ok = code == 200 and needle in body
+    if path.endswith(".html"):
+        ok = ok and "emeraency" not in body.lower() and "Emergency" in body
+    check("GET " + path, ok)
 
 print("\nRESULT:", "ALL OK" if not failures else "FAILED: " + ", ".join(failures))
 sys.exit(1 if failures else 0)

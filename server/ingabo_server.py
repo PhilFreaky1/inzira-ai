@@ -1099,6 +1099,30 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError, TypeError) as exc:
                 return self._error(400, str(exc))
 
+        # ---- Real traffic-data feed (PCU counts from cameras / sensors). ----
+        if path == "/api/traffic":
+            if not ah.traffic_token_ok(payload.get("token")):
+                return self._error(401, "Invalid or missing traffic-data token.")
+            limited, message = ah.rate_limit("traffic:" + ip, max_attempts=120, window_s=60)
+            if not limited:
+                return self._error(429, message)
+            try:
+                density = float(payload.get("density"))
+            except (TypeError, ValueError):
+                return self._error(400, "density must be a number")
+            if not (0.0 <= density <= 200.0):
+                return self._error(400, "density outside valid range 0..200")
+            event = {
+                "type": "density",
+                "junction": str(payload.get("junction") or "J01")[:20],
+                "density": density,
+                "source": "traffic-feed",
+            }
+            try:
+                return self._json({"ok": True, "result": HUB.apply(event)})
+            except (ValueError, TypeError) as exc:
+                return self._error(400, str(exc))
+
         # ---- Live system endpoints: demo is read-only, roles enforced ----
         if ctx["demo"]:
             return self._error(403, "Public Demo Mode is read-only — simulation only.")

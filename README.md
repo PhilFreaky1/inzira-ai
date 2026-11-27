@@ -139,7 +139,7 @@ Niba ukunda uvicorn: `py -3 -m pip install fastapi uvicorn` hanyuma
 `INZIRA_SIMULATE=1 uvicorn main:app --reload --port 8000`. `main.py` ikoresha Hub imwe,
 nka server isanzwe — nta state ibiri itandukanye.
 
-Environment vars zidashyirwa muri code: `MTN_SMS_ENDPOINT`, `MTN_API_TOKEN`, `HOSPITAL_ER_WEBHOOK`, `INZIRA_DB_FILE`, `INZIRA_USERS_DB`, `INZIRA_ADMIN_EMAIL`, `INZIRA_ADMIN_PASSWORD`, `INZIRA_PUBLIC_DEMO`, `INZIRA_HOST`, `INZIRA_PORT`. Kuri GPS/map nyayo: `INZIRA_GPS_TOKEN`, `INZIRA_MAP_PROVIDER` (`mapbox` cyangwa `google`), `INZIRA_MAP_TOKEN`. Nta endpoint yashyizweho, USSD/SMS/ER portals zikora neza muri dashboard (safe no-op).
+Environment vars zidashyirwa muri code: `MTN_SMS_ENDPOINT`, `MTN_API_TOKEN`, `HOSPITAL_ER_WEBHOOK`, `INZIRA_DB_FILE`, `INZIRA_USERS_DB`, `INZIRA_ADMIN_EMAIL`, `INZIRA_ADMIN_PASSWORD`, `INZIRA_PUBLIC_DEMO`, `INZIRA_HOST`, `INZIRA_PORT`. Ikarita nyayo irakoresha **Leaflet + OpenStreetMap** nta token (default). Ushaka Mapbox: `INZIRA_MAP_PROVIDER=mapbox` na `INZIRA_MAP_TOKEN=pk....` (browser token, ihindurwa na domain). Amakuru y'ukuri: `INZIRA_GPS_TOKEN` na `INZIRA_TRAFFIC_TOKEN` (ntibishyirwa muri browser). Umurongo w'umuhondo "SIMULATION ONLY" ukurwaho gusa iyo `INZIRA_LIVE_MODE=1`, `INZIRA_SIMULATE=0`, na izo token zombi zishyizweho — ntibyemewe kugeza habonetse uburenganzira bwa RURA/RNP/MININFRA. Nta endpoint yashyizweho, USSD/SMS/ER portals zikora neza muri dashboard (safe no-op).
 
 ### Konti n'uburenganzira (hybrid)
 
@@ -180,8 +180,10 @@ ishobora kwitwa `inzira-ai` — izina rya repo ntirihindura code.
    - Start Command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
 4. Environment Variables: `INZIRA_SIMULATE=1`, `INZIRA_NO_UDP=1`,
    `INZIRA_PUBLIC_DEMO=1`, `INZIRA_ADMIN_EMAIL`, `INZIRA_ADMIN_PASSWORD`.
-   Kuri GPS/map nyayo ongera `INZIRA_GPS_TOKEN`, `INZIRA_MAP_PROVIDER`,
-   `INZIRA_MAP_TOKEN` (token ya browser, ihindurwa na referrer).
+   Ikarita nyayo ya Leaflet ikora nta yindi settings. Ushaka Mapbox ongera
+   `INZIRA_MAP_PROVIDER=mapbox` na `INZIRA_MAP_TOKEN=pk....`.
+   `INZIRA_GPS_TOKEN` na `INZIRA_TRAFFIC_TOKEN` ubisige ari ubusa kugeza
+   amakuru y'ukuri yemewe; `INZIRA_LIVE_MODE=1` izakuraho umurongo w'umuhondo.
 5. **Create Web Service** → uzabona `https://inzira-ai.onrender.com`.
 
 **Icyitonderwa cy'ingenzi kuri Free Render:** filesystem ya Free web service

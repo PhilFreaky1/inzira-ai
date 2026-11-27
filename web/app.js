@@ -76,14 +76,23 @@
   // ---- label collision avoidance (Nyarugenge / 65km/h used to overlap) ----
   let staticLabelRects = [];
   let placedLabels = [];
+  let occupiedRects = []; // signal / ambulance / violation markers
 
   function labelRect(x, y, text) {
     const width = Math.max(24, String(text).length * 6.2 + 8);
     return { l: x, t: y - 12, r: x + width, b: y + 4 };
   }
 
+  function markerRect(x, y, r) {
+    return { l: x - r, t: y - r, r: x + r, b: y + r };
+  }
+
   function hits(a, b) {
     return !(a.r < b.l || b.r < a.l || a.b < b.t || b.b < a.t);
+  }
+
+  function isFree(rect) {
+    return !placedLabels.concat(occupiedRects).some((other) => hits(rect, other));
   }
 
   function addLabel(parent, x, y, text, cls, extra = {}) {
@@ -91,18 +100,17 @@
     const candidates = [
       [x, y], [x, y + 22], [x - width - 10, y], [x - width - 10, y + 22],
       [x, y - 22], [x, y + 44], [x - width - 10, y + 44],
-      [x, y + 66], [x - width - 10, y - 22],
+      [x, y + 66], [x - width - 10, y - 22], [x, y + 88],
     ];
     for (const [cx, cy] of candidates) {
       const rect = labelRect(cx, cy, text);
-      if (!placedLabels.some((other) => hits(rect, other))) {
+      if (isFree(rect)) {
         placedLabels.push(rect);
         parent.appendChild(svg("text", { ...extra, x: cx, y: cy, class: cls }, text));
         return;
       }
     }
-    placedLabels.push(labelRect(x, y, text));
-    parent.appendChild(svg("text", { ...extra, x, y, class: cls }, text));
+    // Last resort: drop the label rather than print it on top of a marker.
   }
 
   function project(lat, lon) {
@@ -158,7 +166,7 @@
       card.append(unit, eta, meta);
       list.appendChild(card);
     }
-    el("triage-selected").textContent = selected || "—";
+    el("triage-selected").textContent = selected ? "Selected: " + selected : "—";
   }
 
   // National corridor spine: works for EAST / NORTH / SOUTH without a GIS map.
@@ -235,6 +243,7 @@
       roads.appendChild(svg("polyline", { points, class: "road-core", "stroke-width": 6 }));
     }
     placedLabels = [];
+    occupiedRects = [];
     const labels = el("labels");
     addLabel(labels, 40, 45, "RWANDA / KIGALI", "map-label", { "font-size": 20 });
     addLabel(labels, 40, 68, "Emergency corridor · simulation", "map-label", { "font-size": 12 });
@@ -250,6 +259,7 @@
     const units = el("units"); const violations = el("violations");
     corridor.replaceChildren(); signals.replaceChildren(); units.replaceChildren(); violations.replaceChildren();
     placedLabels = staticLabelRects.slice();
+    occupiedRects = [];
 
     for (const [id, sig] of Object.entries(state.signals)) {
       const mapId = sig.j_id || id;
@@ -265,6 +275,7 @@
           corridor.appendChild(svg("line", { x1: up.x, y1: up.y, x2: p.x, y2: p.y, class: "corridor-line" }));
         }
       }
+      occupiedRects.push(markerRect(p.x, p.y, 12));
       signals.appendChild(svg("circle", { cx: p.x, cy: p.y, r: 9, fill: color, stroke: "#07111c", "stroke-width": 3, filter: active ? "url(#glow)" : "" }));
       // NORMAL is already implied by the junction name; only label exceptions.
       if (active || sig.state === "RED") {
@@ -275,6 +286,7 @@
     for (const unit of Object.values(state.units)) {
       const p = project(unit.lat, unit.lon);
       const color = unit.emergency ? "#5bb8ff" : "#43e2d0";
+      occupiedRects.push(markerRect(p.x, p.y, 14));
       const g = svg("g", { transform: `translate(${p.x} ${p.y})` });
       g.appendChild(svg("circle", { r: 12, fill: color, opacity: 0.18, class: unit.emergency ? "pulse" : "" }));
       g.appendChild(svg("circle", { r: 7, fill: color, stroke: "#07111c", "stroke-width": 2 }));
@@ -287,6 +299,7 @@
     for (const v of state.violations.slice(0, 3)) {
       if (v.lat == null || v.lon == null) continue;
       const p = project(v.lat, v.lon);
+      occupiedRects.push(markerRect(p.x, p.y, 10));
       const g = svg("g", { transform: `translate(${p.x} ${p.y})`, class: "violation-mark" });
       g.appendChild(svg("path", { d: "M -8 -8 L 8 8 M 8 -8 L -8 8", stroke: "#ff5b6b", "stroke-width": 3 }));
       violations.appendChild(g);
@@ -662,7 +675,11 @@
 
   function fitRoute() {
     const points = routeCoords();
-    if (realMapApi === "mapbox" && realMap && realMap.fitBounds) {
+    if (realMapApi === "leaflet" && realMap && window.L) {
+      realMap.fitBounds(window.L.latLngBounds(points.map(([lng, lat]) => [lat, lng])), {
+        padding: [45, 45],
+      });
+    } else if (realMapApi === "mapbox" && realMap && realMap.fitBounds) {
       const lngs = points.map((p) => p[0]);
       const lats = points.map((p) => p[1]);
       realMap.fitBounds(
@@ -680,7 +697,10 @@
     if (!realMap || !realMapApi) return;
     const points = routeCoords();
     const color = state.mode === "NORMAL" ? "#43e2d0" : "#35e08a";
-    if (realMapApi === "mapbox") {
+    if (realMapApi === "leaflet" && realRoute && window.L) {
+      realRoute.setLatLngs(points.map(([lng, lat]) => [lat, lng]));
+      realRoute.setStyle({ color });
+    } else if (realMapApi === "mapbox") {
       const source = realMap.getSource && realMap.getSource("inzira-corridor");
       if (source) source.setData(corridorGeoJson());
       if (realMap.getLayer && realMap.getLayer("inzira-corridor-line")) {
@@ -697,7 +717,17 @@
       const id = String(unit.id || "UNIT");
       seen[id] = true;
       let marker = realMarkers[id];
-      if (realMapApi === "mapbox") {
+      if (realMapApi === "leaflet" && window.L) {
+        const latlng = [Number(unit.lat), Number(unit.lon)];
+        if (!marker) {
+          marker = window.L.circleMarker(latlng, {
+            radius: 8, color: "#07111c", weight: 2,
+            fillColor: unit.emergency ? "#5bb8ff" : "#43e2d0", fillOpacity: 1,
+          }).addTo(realMap);
+          marker.bindPopup(id);
+          realMarkers[id] = marker;
+        } else marker.setLatLng(latlng);
+      } else if (realMapApi === "mapbox") {
         const lngLat = [Number(unit.lon), Number(unit.lat)];
         if (!marker) {
           marker = new window.mapboxgl.Marker({ color: unit.emergency ? "#5bb8ff" : "#43e2d0" })
@@ -722,7 +752,8 @@
     Object.keys(realMarkers).forEach((id) => {
       if (seen[id]) return;
       const marker = realMarkers[id];
-      if (realMapApi === "mapbox") marker.remove();
+      if (realMapApi === "leaflet") realMap.removeLayer(marker);
+      else if (realMapApi === "mapbox") marker.remove();
       else marker.setMap(null);
       delete realMarkers[id];
     });
@@ -732,16 +763,31 @@
     const target = el("realMap");
     const note = el("mapNote");
     if (!target || !note) return;
-    const provider = String(config.map_provider || "").toLowerCase();
+    const provider = String(config.map_provider || "leaflet").toLowerCase();
     const token = String(config.map_token || "").trim();
-    if (!token || (provider !== "mapbox" && provider !== "google")) {
+    if (!["leaflet", "mapbox", "google"].includes(provider)
+        || ((provider === "mapbox" || provider === "google") && !token)) {
       note.hidden = false;
-      note.textContent = "Ikarita nyayo isaba INZIRA_MAP_TOKEN ya Mapbox cyangwa Google. "
-        + "Kuri ubu hari ikarita y'igerageza (simulation).";
+      note.textContent = "Ikarita nyayo ntiboneka (provider/token idashyizwe neza). "
+        + "Ikarita y'igerageza irakoreshwa.";
       return;
     }
     try {
-      if (provider === "mapbox") {
+      if (provider === "leaflet") {
+        await loadStyle("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+        await loadScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");
+        if (!window.L) throw new Error("Leaflet ntiyageze");
+        realMapApi = "leaflet";
+        realMap = window.L.map(target, { center: [-1.938, 30.06], zoom: 10 });
+        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors", maxZoom: 19,
+        }).addTo(realMap);
+        realRoute = window.L.polyline(
+          routeCoords().map(([lng, lat]) => [lat, lng]),
+          { color: "#35e08a", weight: 5, opacity: 0.9 }
+        ).addTo(realMap);
+        fitRoute();
+      } else if (provider === "mapbox") {
         await loadStyle("https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.css");
         await loadScript("https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.js");
         if (!window.mapboxgl) throw new Error("Mapbox GL ntiyageze");

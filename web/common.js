@@ -3,6 +3,7 @@
   "use strict";
 
   var me = null;
+  var config = null;
 
   // Canonical roles stay unchanged on the server; these are the human labels
   // shown to Rwanda operators (RNP = Traffic Police, ER = Hospital).
@@ -90,6 +91,7 @@
   }
 
   function decorate() {
+    document.body.classList.remove("live-mode");
     var state = me || { authenticated: false, demo: false, user: null };
     var authPage = ["login", "register", "forgot", "reset"]
       .indexOf(document.body.getAttribute("data-page")) >= 0;
@@ -124,11 +126,16 @@
       var hint = document.getElementById("hint");
       if (hint) hint.textContent = "Public demo: traffic and ambulances are simulated. Sign in to control the system.";
     } else if (state.authenticated) {
-      bar.className = "auth-bar user";
+      var live = !!(config && config.live_mode);
+      bar.className = "auth-bar user" + (live ? " live" : "");
       bar.innerHTML = '<b>' + esc(state.user.full_name) + '</b>' +
         '<span class="role-pill">' + esc(roleLabel(state.user.role)) + '</span>' +
+        (live
+          ? '<span class="live-pill">LIVE · real GPS + traffic data</span>'
+          : '<span class="sim-pill">SIMULATION</span>') +
         '<span class="auth-bar-links"><a href="/account">Account</a>' +
         '<a href="/logout">Sign out</a></span>';
+      document.body.classList.toggle("live-mode", live);
     } else {
       bar.className = "auth-bar guest";
       bar.innerHTML = '<span>INZIRA AI · Rwanda Smart Mobility Platform</span>' +
@@ -142,6 +149,10 @@
       var response = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
       if (response.ok) me = await response.json();
     } catch (_) { me = null; }
+    try {
+      var cfg = await fetch("/api/config", { cache: "no-store", credentials: "same-origin" });
+      if (cfg.ok) config = await cfg.json();
+    } catch (_) { config = null; }
     decorate();
     return me;
   }
@@ -153,6 +164,7 @@
     esc: esc,
     roleLabel: roleLabel,
     safeNext: safeNext,
+    get config() { return config; },
     get me() { return me; }
   };
 

@@ -95,11 +95,11 @@ py -3 -c "import socket,json; s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);
 On Render set `INZIRA_NO_UDP=1` (cloud has no private radio port). Keep UDP
 enabled only on the on-site Raspberry Pi / local server next to the gateway.
 
-### Real map (optional token)
+### Real map (no token needed by default)
 
-`/api/config` tells the browser which map to load. Set both variables to
-replace the schematic SVG with a live Mapbox or Google map of
-Kayonza → Rwamagana → Kacyiru → Kigali CBD → Nyarugenge:
+`/api/config` tells the browser which map to load. The default is
+**Leaflet + OpenStreetMap**: real geography of Kayonza → Rwamagana → Kacyiru →
+Kigali CBD → Nyarugenge, with attribution, no API key. To use Mapbox instead:
 
 ```powershell
 $env:INZIRA_MAP_PROVIDER = "mapbox"      # or "google"
@@ -107,9 +107,37 @@ $env:INZIRA_MAP_TOKEN = "pk.your-public-browser-token"
 ```
 
 The token must be a **browser/public key restricted by HTTP referrer**. Never
-put a server-side secret here. With no token the app falls back to the offline
-schematic map and shows an explanatory note. Enabling a map opens only the
-matching map origins in the Content-Security-Policy.
+put a server-side secret here. If a paid provider is selected without a token,
+the app falls back to Leaflet, not to the offline schematic. CSP opens only the
+matching map origins.
+
+### Real traffic-data feed
+
+Camera / sensor counts post to `/api/traffic` with `INZIRA_TRAFFIC_TOKEN`:
+
+```powershell
+$body = @{ token=$env:INZIRA_TRAFFIC_TOKEN; junction='J01'; density=27.5 } | ConvertTo-Json -Compress
+Invoke-RestMethod -Uri "https://<your-domain>/api/traffic" -Method Post -Body $body -ContentType "application/json"
+```
+
+`density` is PCU and is validated to 0–200; 120 requests/minute/IP. Leave the
+token unset to disable the endpoint.
+
+### When the yellow "SIMULATION ONLY" bar disappears
+
+It is a safety gate, not a cosmetic label. It is removed from signed-in screens
+only when **all** of these are true:
+
+```
+INZIRA_LIVE_MODE=1
+INZIRA_SIMULATE=0
+INZIRA_GPS_TOKEN=<set>
+INZIRA_TRAFFIC_TOKEN=<set>
+```
+
+The public `/demo` bar always stays. Do not enable live mode before RURA / RNP /
+MININFRA authorisation and tested feeds; otherwise the app would claim real data
+it does not have.
 
 ## 3. Live monitoring
 

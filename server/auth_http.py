@@ -30,25 +30,39 @@ COOKIE_CSRF = "inzira_csrf"
 COOKIE_DEMO = "inzira_demo"
 CSRF_HEADER = "X-CSRF-Token"
 
-MAP_PROVIDERS = ("mapbox", "google")
+MAP_PROVIDERS = ("leaflet", "mapbox", "google")
 
 
 def client_config() -> dict:
-    """Non-secret browser configuration (the map token is public by design).
+    """Non-secret browser configuration.
 
-    Mapbox public tokens and referrer-restricted Google browser keys are meant
-    to be delivered to the browser. Never put INZIRA_GPS_TOKEN here.
+    Leaflet + OpenStreetMap tiles are the default real-world map and need no
+    token. Mapbox / Google need a public browser token. Device secrets are
+    NEVER returned here.
     """
-    provider = str(os.environ.get("INZIRA_MAP_PROVIDER") or "").strip().lower()
+    provider = str(os.environ.get("INZIRA_MAP_PROVIDER") or "leaflet").strip().lower()
     token = str(os.environ.get("INZIRA_MAP_TOKEN") or "").strip()
-    if provider not in MAP_PROVIDERS or not token:
-        provider = ""
+    if provider in ("mapbox", "google") and not token:
+        provider = "leaflet"  # never show a broken map because a token is missing
+    if provider not in MAP_PROVIDERS:
+        provider = "leaflet"
+    if provider == "leaflet":
         token = ""
+    gps_token = bool(os.environ.get("INZIRA_GPS_TOKEN"))
+    traffic_token = bool(os.environ.get("INZIRA_TRAFFIC_TOKEN"))
+    live_ready = (
+        os.environ.get("INZIRA_LIVE_MODE", "0") == "1"
+        and os.environ.get("INZIRA_SIMULATE", "0") == "0"
+        and gps_token and traffic_token and bool(provider)
+    )
     return {
         "map_provider": provider,
         "map_token": token,
         "gps_endpoint": "/api/gps",
-        "gps_enabled": bool(os.environ.get("INZIRA_GPS_TOKEN")),
+        "gps_enabled": gps_token,
+        "traffic_endpoint": "/api/traffic",
+        "traffic_enabled": traffic_token,
+        "live_mode": live_ready,
     }
 
 
@@ -69,6 +83,11 @@ def _csp() -> str:
         style += ["https://maps.googleapis.com"]
         connect += ["https://maps.googleapis.com"]
         images += ["https://maps.googleapis.com", "https://maps.gstatic.com"]
+    else:  # Leaflet + OpenStreetMap: real geography, no API key required.
+        script += ["https://unpkg.com"]
+        style += ["https://unpkg.com"]
+        connect += ["https://tile.openstreetmap.org", "https://*.tile.openstreetmap.org"]
+        images += ["https://tile.openstreetmap.org", "https://*.tile.openstreetmap.org", "https://unpkg.com"]
     return (
         "default-src 'self'; "
         "script-src " + " ".join(script) + "; "
@@ -94,10 +113,20 @@ def security_headers() -> dict[str, str]:
     }
 
 
-def gps_token_ok(supplied) -> bool:
-    """Compare a device token in constant time; no token means ingest disabled."""
-    expected = os.environ.get("INZIRA_GPS_TOKEN") or ""
+def device_token_ok(env_name: str, supplied) -> bool:
+    """Constant-time device token check; an unset token disables the endpoint."""
+    expected = os.environ.get(env_name) or ""
     return bool(expected) and hmac.compare_digest(str(supplied or ""), expected)
+
+
+def gps_token_ok(supplied) -> bool:
+    """Compare a GPS device token; no token means ingest disabled."""
+    return device_token_ok("INZIRA_GPS_TOKEN", supplied)
+
+
+def traffic_token_ok(supplied) -> bool:
+    """Compare a traffic-data provider token; no token means ingest disabled."""
+    return device_token_ok("INZIRA_TRAFFIC_TOKEN", supplied)
 
 
 def parse_cookies(raw: str | None) -> dict[str, str]:

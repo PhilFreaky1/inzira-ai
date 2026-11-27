@@ -283,6 +283,9 @@ class HttpRouteTests(unittest.TestCase):
             config = json.loads(response.read().decode("utf-8"))
         self.assertIn("map_provider", config)
         self.assertEqual(config["gps_endpoint"], "/api/gps")
+        self.assertEqual(config["traffic_endpoint"], "/api/traffic")
+        self.assertIn(config["map_provider"], ("leaflet", "mapbox", "google"))
+        self.assertFalse(config["live_mode"])
 
         with self._post("/api/ussd", {"text": "*801*2#", "msisdn": "0788000000"}) as response:
             ussd = json.loads(response.read().decode("utf-8"))
@@ -396,6 +399,19 @@ class HttpRouteTests(unittest.TestCase):
             self.assertEqual(status["amb_id"], "AMB_GPS")
             self.assertAlmostEqual(status["ambulance"]["lat"], -1.94)
             self.assertAlmostEqual(status["ambulance"]["lon"], 30.07)
+
+    def test_traffic_feed_requires_device_token(self):
+        reading = {"junction": "J01", "density": 27.5}
+        with mock.patch.dict(os.environ, {"INZIRA_TRAFFIC_TOKEN": "test-traffic-token"}):
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                self._post("/api/traffic", dict(reading, token="wrong"))
+            self.assertEqual(caught.exception.code, 401)
+            with self._post("/api/traffic", dict(reading, token="test-traffic-token")) as response:
+                result = json.loads(response.read().decode("utf-8"))
+            self.assertTrue(result["ok"])
+            with self.opener.open(self.base + "/api/status") as response:
+                status = json.loads(response.read().decode("utf-8"))
+            self.assertGreaterEqual(float(status["pcu"]), 27.5)
 
     def test_database_files_are_not_served(self):
         for path in ("/inzira_ai_national.db", "/../inzira_ai_users.db", "/main.py"):

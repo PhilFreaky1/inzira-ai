@@ -20,7 +20,10 @@ user signs in.
 
 **Explicit demo banner:** `PUBLIC DEMO — SIMULATION ONLY · Read-only · no real traffic
 lights · no emergency services linked`. Dashboard control buttons are disabled in
-demo mode by `web/common.js`.
+demo mode by `web/common.js`. The banner is a safety gate: signed-in screens switch
+to `LIVE · real GPS + traffic data` only when `INZIRA_LIVE_MODE=1`,
+`INZIRA_SIMULATE=0`, `INZIRA_GPS_TOKEN` and `INZIRA_TRAFFIC_TOKEN` are all set.
+The public demo can never claim live operation.
 
 ### Why this split matters
 
@@ -223,9 +226,13 @@ folder, and back them up encrypted.
   with nonces would allow a stricter `script-src 'self'` policy. When a map
   token is configured, only that provider's origins (plus `'unsafe-eval'`,
   required by the map SDK) are added; otherwise CSP stays locked to `'self'`.
-- `POST /api/gps` is a device endpoint, not a browser endpoint: it requires
-  `INZIRA_GPS_TOKEN`, validates coordinates and is rate-limited. Keep that
-  token server-side only; the browser config at `/api/config` never contains it.
+- `POST /api/gps` and `POST /api/traffic` are device endpoints, not browser
+  endpoints: they require `INZIRA_GPS_TOKEN` / `INZIRA_TRAFFIC_TOKEN`, validate
+  coordinates/PCU and are rate-limited. Keep those tokens server-side only;
+  the browser config at `/api/config` never contains them.
+- The default map is Leaflet + OpenStreetMap (real geography, no key). Mapbox /
+  Google origins are added to CSP only when selected; Leaflet adds `unpkg.com`
+  and `tile.openstreetmap.org` only.
 - `requirements.txt` intentionally contains only `fastapi`, `uvicorn` and
   `pydantic` for Render. Camera/YOLO packages stay in `requirements-vision.txt`.
 - On **Render Free**, the filesystem is ephemeral: local SQLite databases are

@@ -408,6 +408,31 @@ try:
             return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
         return {"ok": True, "unit": event["id"], "result": result}
 
+    @app.post("/api/traffic")
+    async def post_traffic(request: Request):
+        payload = await request.json()
+        if not ah.traffic_token_ok(payload.get("token")):
+            return JSONResponse({"ok": False, "error": "Invalid or missing traffic-data token."}, status_code=401)
+        ip = request.client.host if request.client else ""
+        limited, message = ah.rate_limit("traffic:" + ip, max_attempts=120, window_s=60)
+        if not limited:
+            return JSONResponse({"ok": False, "error": message}, status_code=429)
+        try:
+            density = float(payload.get("density"))
+        except (TypeError, ValueError):
+            return JSONResponse({"ok": False, "error": "density must be a number"}, status_code=400)
+        if not (0.0 <= density <= 200.0):
+            return JSONResponse({"ok": False, "error": "density outside valid range 0..200"}, status_code=400)
+        event = {
+            "type": "density", "junction": str(payload.get("junction") or "J01")[:20],
+            "density": density, "source": "traffic-feed",
+        }
+        try:
+            result = HUB.apply(event)
+        except (ValueError, TypeError) as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        return {"ok": True, "result": result}
+
     @app.post("/api/ussd")
     async def post_ussd(request: Request):
         _, error = _write_guard(request, "ussd.write")
