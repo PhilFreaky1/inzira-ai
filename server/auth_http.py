@@ -179,6 +179,43 @@ def context(cookie_header: str | None) -> dict:
     }
 
 
+AUTH_PAGES = ("/login", "/register", "/forgot", "/reset")
+
+# Only these local paths may be used as a post-login ``?next=`` target.
+PAGE_PERMISSIONS = {
+    "/": "dashboard.read",
+    "/verify": "verify.read",
+    "/hospital": "hospital.read",
+    "/driver": "driver.read",
+    "/account": "account.read",
+}
+_LANDING_ORDER = ("/", "/hospital", "/driver", "/verify", "/account")
+
+
+def is_auth_page(path: str) -> bool:
+    """True for pages that show a sign-in / registration form."""
+    return path in AUTH_PAGES
+
+
+def landing_path(user: dict | None, requested: str | None = None) -> str:
+    """Send a signed-in visitor to their own area instead of a login form.
+
+    ``requested`` is validated against known local pages, so a crafted
+    ``?next=https://attacker.example`` can never become an open redirect.
+    A user who lacks permission for the requested page falls back to their own
+    role's landing page, which also prevents login -> redirect -> login loops.
+    """
+    if not user:
+        return "/login"
+    target = (requested or "").strip()
+    if target in PAGE_PERMISSIONS and role_can(user, PAGE_PERMISSIONS[target]):
+        return target
+    for path in _LANDING_ORDER:
+        if role_can(user, PAGE_PERMISSIONS[path]):
+            return path
+    return "/account"
+
+
 def can_read(cookie_header: str | None, permission: str) -> tuple[dict | None, bool, int | None, str]:
     """Authorize a GET. Returns (user, demo, error_status, error_message)."""
     ctx = context(cookie_header)

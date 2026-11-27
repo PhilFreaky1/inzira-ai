@@ -272,6 +272,29 @@ class HttpRouteTests(unittest.TestCase):
         )
         return (opener or self.opener).open(request)
 
+    def test_signed_in_users_never_see_auth_forms(self):
+        # A signed-in visitor must land in their own area, never on a login form.
+        for path in ("/login", "/register", "/forgot", "/reset"):
+            with self.opener.open(self.base + path) as response:
+                # urllib follows the 302; the final page must be the user's own area.
+                self.assertEqual(response.geturl(), self.base + "/")
+                self.assertNotIn('id="loginForm"', response.read().decode("utf-8"))
+        with self.opener.open(self.base + "/login?next=/account") as response:
+            self.assertEqual(response.geturl(), self.base + "/account")
+        # A crafted external ?next= must never become an open redirect.
+        with self.opener.open(self.base + "/login?next=https://evil.example") as response:
+            self.assertEqual(response.geturl(), self.base + "/")
+        # Guests and signed-out users still get the real form.
+        guest = urllib.request.build_opener()
+        with guest.open(self.base + "/login") as response:
+            html = response.read().decode("utf-8")
+        self.assertIn("Sign in", html)
+        self.assertIn("Create account", html)
+        with self.opener.open(self.base + "/logout") as response:
+            self.assertEqual(response.status, 200)
+        with self.opener.open(self.base + "/login") as response:
+            self.assertIn("Sign in", response.read().decode("utf-8"))
+
     def test_new_routes_are_served(self):
         with self.opener.open(self.base + "/api/corridors") as response:
             corridors = json.loads(response.read().decode("utf-8"))

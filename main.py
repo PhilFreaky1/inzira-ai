@@ -262,6 +262,13 @@ try:
     ):
         def _make_page(filename: str, permission: str | None):
             def page(request: Request):
+                ctx = _ctx(request)
+                if permission is None and ctx["user"]:
+                    # Already signed in: never show a login/register form again.
+                    return RedirectResponse(
+                        ah.landing_path(ctx["user"], request.query_params.get("next")),
+                        status_code=302,
+                    )
                 if permission:
                     error = _page_guard(request, permission)
                     if error:

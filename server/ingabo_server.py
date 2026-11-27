@@ -917,6 +917,15 @@ class Handler(BaseHTTPRequestHandler):
         if not entry:
             return self._error(404, "not found")
         filename, permission = entry
+        if permission is None and ah.is_auth_page(path):
+            user = ah.context(cookie_header)["user"]
+            if user:
+                # Already signed in: send them to their own area, not a login form.
+                target = ah.landing_path(user, (query.get("next") or [None])[0])
+                return self._respond(
+                    302, "text/plain; charset=utf-8", b"", cookies,
+                    {"Location": target},
+                )
         if permission:
             _, _, error, message = ah.can_read(cookie_header, permission)
             if error:
