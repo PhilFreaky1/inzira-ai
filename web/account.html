@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="rw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INZIRA AI • Account</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="account">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark logo">IZ</div>
+      <div>
+        <h1>INZIRA AI — Smart Traffic &amp; Emergency Corridor Control</h1>
+        <p>Kigali • Rwanda • INZIRA Smart Mobility</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <section class="auth-card wide">
+      <div class="auth-eyebrow">ACCOUNT MANAGEMENT</div>
+      <h2>My account</h2>
+      <div class="account-facts">
+        <div><span>Role</span><b id="accRole">—</b></div>
+        <div><span>Member since</span><b id="accSince">—</b></div>
+      </div>
+      <form id="profileForm">
+        <div class="auth-grid">
+          <label>Full name<input id="accName" type="text" required minlength="2" maxlength="80"></label>
+          <label>Phone number<input id="accPhone" type="tel" required></label>
+        </div>
+        <label>Email address (cannot be changed)<input id="accEmail" type="email" disabled></label>
+        <button class="btn primary" type="submit" data-label="Save profile">Save profile</button>
+      </form>
+      <div id="accountMsg" class="auth-message"></div>
+
+      <h3>Change password</h3>
+      <form id="passwordForm">
+        <div class="auth-grid">
+          <label>Current password<input id="accOld" type="password" required autocomplete="current-password"></label>
+          <label>New password<input id="accNew" type="password" required minlength="12" autocomplete="new-password"></label>
+        </div>
+        <label>Confirm new password<input id="accConfirm" type="password" required minlength="12" autocomplete="new-password"></label>
+        <button class="btn" type="submit" data-label="Change password">Change password</button>
+      </form>
+      <div id="passwordMsg" class="auth-message"></div>
+
+      <section id="adminPanel" hidden>
+        <h3>Admin — assign roles</h3>
+        <p class="auth-sub">Admin is the only role allowed to change another account's permissions.</p>
+        <div id="adminUsers" class="admin-users"></div>
+        <div id="adminMsg" class="auth-message"></div>
+      </section>
+
+      <div class="auth-links">
+        <a href="/">← Command dashboard</a>
+        <a href="/logout">Sign out</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="rw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ff3b4e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>INZIRA AI • Moto &amp; Driver Alert</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    body { background: #050b13; overscroll-behavior: none; }
+    body.driver-alert { animation: flashRed .55s infinite alternate; }
+    @keyframes flashRed { from { background: #2a0710; } to { background: #7d1024; } }
+    .driver-shell { max-width: 620px; margin: 0 auto; padding: 14px 14px 38px; }
+    .driver-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .driver-top .brand-mark { width: 38px; height: 38px; font-size: 14px; }
+    .driver-top h1 { font-size: 14px; margin: 0; line-height: 1.25; }
+    .driver-top p { font-size: 10px; color: var(--muted); margin: 2px 0 0; }
+    .alert-card { border-radius: 18px; padding: 20px; text-align: center; border: 2px solid var(--line); background: var(--panel); transition: .2s; }
+    .alert-card.safe { border-color: rgba(53,224,138,.45); }
+    .alert-card.warn { border-color: #ff5b6b; background: rgba(255,91,107,.12); }
+    .alert-card .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+    .alert-card .big { font-size: 30px; font-weight: 800; margin: 8px 0 2px; }
+    .alert-card.warn .big { color: #ff8a97; }
+    .alert-card .sub { font-size: 13px; color: #cbd9e6; line-height: 1.5; }
+    .distance { font-size: 64px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; margin: 12px 0 4px; }
+    .distance small { font-size: 18px; color: var(--muted); font-weight: 600; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 14px 0; }
+    .btn-row .btn { min-height: 52px; font-size: 14px; }
+    .btn.block { grid-column: 1 / -1; }
+    .btn.active { background: rgba(53,224,138,.18); border-color: var(--green); color: var(--green); }
+    .driver-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .mini { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 11px; }
+    .mini .label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .mini .value { font-size: 15px; font-weight: 700; margin-top: 4px; overflow-wrap: anywhere; }
+    .voice-line { margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5; }
+    .links { display: flex; justify-content: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+    .links a { color: var(--cyan); font-size: 11px; text-decoration: none; }
+    @media (max-width: 420px) { .distance { font-size: 52px; } }
+  </style>
+</head>
+<body>
+  <main class="driver-shell">
+    <div class="driver-top">
+      <div class="brand-mark logo">IZ</div>
+      <div>
+        <h1>INZIRA AI — Smart Traffic &amp; Emergency Corridor Control</h1>
+        <p>Abamotari / drivers · Kigali · Rwanda</p>
+      </div>
+    </div>
+
+    <section class="alert-card safe" id="alertCard">
+      <div class="eyebrow" id="alertEyebrow">INZIRA STATUS</div>
+      <div class="big" id="alertTitle">Inzira isanzwe</div>
+      <div class="distance" id="distanceTxt">-- <small>m</small></div>
+      <div class="sub" id="alertSub">Hagarika kugenda n'umuvuduko ukabije. Tegereza ibimenyetso bya INZIRA AI.</div>
+    </section>
+
+    <div class="btn-row">
+      <button id="btnLocate" class="btn">📍 Koresha GPS</button>
+      <button id="btnDemo" class="btn">🚦 Demo: 500 m</button>
+      <button id="btnVoice" class="btn block">🔊 Kinyarwanda voice: ON</button>
+    </div>
+
+    <section class="driver-grid">
+      <div class="mini"><div class="label">Green wave</div><div class="value" id="waveTxt">OFF</div></div>
+      <div class="mini"><div class="label">Ambulance</div><div class="value" id="ambTxt">AMB_01</div></div>
+      <div class="mini"><div class="label">ETA ku ER</div><div class="value" id="etaTxt">-- min</div></div>
+      <div class="mini"><div class="label">Inzira</div><div class="value" id="corridorTxt">Eastern</div></div>
+      <div class="mini"><div class="label">Node</div><div class="value" id="nodeTxt">Kayonza Axis</div></div>
+      <div class="mini"><div class="label">LoRa / Siren</div><div class="value" id="radioTxt">-74 dBm · 42 dB</div></div>
+    </section>
+
+    <p class="voice-line" id="voiceLine">Iyo uri muri 500 m y'inzira y'ubutabazi, ecran izaka itukura kandi ivuge mu Kinyarwanda: <b>"Hagarika! Inzira y'ubutabazi iri hafi — tega inzira."</b></p>
+
+    <div class="links">
+      <a href="/">← Command dashboard</a>
+      <a href="/hospital">🏥 Hospital ER</a>
+      <a href="/verify">🔍 Verify fine</a>
+      <a href="/account">👤 Account</a>
+      <a href="/demo">🌍 Public demo</a>
+    </div>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const value = (v, fallback) => (v === undefined || v === null || v === "" ? fallback : String(v));
+    const WARN_DISTANCE = 500;
+    let status = null;
+    let voiceOn = true;
+    let warned = false;
+    let demoMode = false;
+    let demoDistance = 900;
+    let watchId = null;
+
+    function haversine(lat1, lon1, lat2, lon2) {
+      const toRad = (d) => d * Math.PI / 180;
+      const R = 6371000;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return Math.round(2 * R * Math.asin(Math.sqrt(a)));
+    }
+
+    function speak(text) {
+      if (!voiceOn || !("speechSynthesis" in window)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "rw-RW";
+      u.rate = 0.92;
+      u.volume = 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }
+
+    function setWarning(active, distance) {
+      document.body.classList.toggle("driver-alert", active);
+      $("alertCard").classList.toggle("warn", active);
+      $("alertCard").classList.toggle("safe", !active);
+      $("alertEyebrow").textContent = active ? "⚠️ INZIRA Y'UBUTABAZI" : "INZIRA STATUS";
+      $("alertTitle").textContent = active ? "Hagarika — Tega inzira!" : "Inzira isanzwe";
+      $("alertSub").textContent = active
+        ? `Ambulance ${value(status && status.amb_id, "AMB_01")} iri hafi. Irembo rirafungurwa. Ntucudide, ntuhagarike mu nzira.`
+        : "Hagarika kugenda n'umuvuduko ukabije. Tegereza ibimenyetso bya INZIRA AI.";
+      if (active && !warned) {
+        warned = true;
+        speak("Hagarika! Inzira y'ubutabazi iri hafi — tega inzira. Ambulance iri muri metero magana ana.");
+      }
+      if (!active && warned) warned = false;
+      $("distanceTxt").innerHTML = `${value(distance, "--")} <small>m</small>`;
+    }
+
+    function render() {
+      if (!status) return;
+      const active = Boolean(status.green_wave_active);
+      $("waveTxt").textContent = active ? "ACTIVE" : "OFF";
+      $("ambTxt").textContent = value(status.amb_id, "AMB_01");
+      $("etaTxt").textContent = `${value(status.ambulance && status.ambulance.eta_min, "--")} min`;
+      $("corridorTxt").textContent = value(status.corridor, "EAST");
+      $("nodeTxt").textContent = value(status.active_node, "Kayonza Axis");
+      $("radioTxt").textContent = `${value(status.lora_rssi, "-74 dBm")} · ${value(status.siren_db, 42)} dB`;
+
+      let distance = null;
+      if (demoMode) {
+        if (active) demoDistance = Math.max(0, demoDistance - 45);
+        distance = Math.round(demoDistance);
+      } else if (status._gps && status.active_lat != null && status.active_lon != null) {
+        distance = haversine(status._gps.lat, status._gps.lon, status.active_lat, status.active_lon);
+      }
+      setWarning(active && distance !== null && distance <= WARN_DISTANCE, distance);
+    }
+
+    async function refresh() {
+      try {
+        const response = await fetch("/api/status", { cache: "no-store" });
+        if (!response.ok) return;
+        const fresh = await response.json();
+        fresh._gps = status ? status._gps : null;
+        status = fresh;
+        render();
+      } catch (_) { /* keep last known state */ }
+    }
+
+    $("btnLocate").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        $("voiceLine").textContent = "GPS ntiboneka kuri browser — koresha button ya Demo: 500 m.";
+        return;
+      }
+      demoMode = false;
+      $("btnDemo").classList.remove("active");
+      $("btnLocate").classList.add("active");
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      watchId = navigator.geolocation.watchPosition((pos) => {
+        if (!status) return;
+        status._gps = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+        render();
+      }, () => {
+        $("btnLocate").classList.remove("active");
+        $("voiceLine").textContent = "GPS yanze — koresha button ya Demo: 500 m kugira ngo ubone ubutumwa.";
+      }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 });
+      speak("GPS irakoreshwa. Inzira y'ubutabazi izamenyesha abamotari bari hafi.");
+    });
+
+    $("btnDemo").addEventListener("click", () => {
+      demoMode = true;
+      demoDistance = WARN_DISTANCE;
+      warned = false;
+      if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+      $("btnLocate").classList.remove("active");
+      $("btnDemo").classList.add("active");
+      speak("Demo yatangiye. Ambulance iri hafi — hagarika tega inzira.");
+      render();
+    });
+
+    $("btnVoice").addEventListener("click", () => {
+      voiceOn = !voiceOn;
+      $("btnVoice").textContent = voiceOn ? "🔊 Kinyarwanda voice: ON" : "🔇 Kinyarwanda voice: OFF";
+      $("btnVoice").classList.toggle("active", voiceOn);
+      if (voiceOn) speak("Ubutumwa bw'ijwi burakora.");
+    });
+
+    refresh();
+    setInterval(refresh, 1000);
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  </script>
+</body>
+</html>

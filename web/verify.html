@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="rw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INZIRA AI • Irembo / RNP Verification</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .verify-hero { max-width: 880px; margin: 34px auto; padding: 0 18px; }
+    .verify-hero h1 { font-size: 26px; margin: 0 0 8px; }
+    .verify-hero > p { color: var(--muted); line-height: 1.6; margin: 0 0 18px; }
+    .verify-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .verify-card h2 { font-size: 15px; margin: 0 0 12px; }
+    .verify-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .verify-form input { flex: 1; min-width: 220px; background: #0a111c; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--text); }
+    #portalResult { white-space: pre-wrap; line-height: 1.6; font-size: 13px; color: #cbd9e6; }
+    .back-link { color: var(--cyan); text-decoration: none; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark logo">IZ</div>
+      <div>
+        <h1>INZIRA AI — Smart Traffic &amp; Emergency Corridor Control</h1>
+        <p>Kigali • Rwanda • INZIRA Smart Mobility</p>
+      </div>
+    </div>
+    <div class="auth-bar-links" style="display:flex; gap:12px; margin-left:auto;">
+      <a class="back-link" href="/">← Command dashboard</a>
+      <a class="back-link" href="/account">Account</a>
+    </div>
+  </header>
+
+  <main class="verify-hero">
+    <h1>Irembo / RNP violation verification</h1>
+    <p>
+      Andika pulaki y'ikinyabiziga cyangwa verification code (urugero: <b>RAG 412 B</b>
+      cyangwa <b>IRM-12345</b>) kugira ngo ubone aho byabaye, igihe, inzira, ambulance
+      yari iri mu butabazi n'ibimenyetso bya kamera. Iyi portal ikoresha SQLite ledger
+      ya INZIRA AI; nta smartphone cyangwa internet kuri driver — code irashobira kuri SMS.
+    </p>
+
+    <section class="verify-card">
+      <h2>Syma ibimenyetso</h2>
+      <div class="verify-form">
+        <input id="portalQuery" placeholder="RAG 412 B or IRM-12345" aria-label="Plate or verification code" spellcheck="false">
+        <button id="portalLookup" class="btn small">Verify</button>
+        <button id="portalAll" class="btn ghost small">Show recent</button>
+      </div>
+      <div id="portalResult" class="verify-result">Hitamo Verify kugira ngo ubone ibimenyetso.</div>
+    </section>
+
+    <section class="verify-card">
+      <h2>Gutanga ubujurire / Appeal</h2>
+      <div class="verify-form">
+        <input id="portalRef" placeholder="IRM-12345" aria-label="Verification code" spellcheck="false">
+        <input id="portalReason" placeholder="Impamvu y'ubujurire" aria-label="Appeal reason">
+        <button id="portalAppeal" class="btn small">File appeal</button>
+      </div>
+      <div id="appealResult" class="verify-result">Ubujurire busaba verification code iboneka.</div>
+    </section>
+
+    <p><a class="btn ghost small" href="/api/export_rnp" download>Download RNP evidence CSV</a></p>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    function renderRecords(records) {
+      const box = document.getElementById("portalResult");
+      if (!records || !records.length) {
+        box.textContent = "Nta cyandikisho cyabonetse. Gerageza pulaki yose cyangwa code yatanzwe na SMS.";
+        return;
+      }
+      box.textContent = records.map(function (rec) {
+        const evidence = rec.evidence || {};
+        const appeal = rec.appeal
+          ? " · appeal: " + (rec.appeal.status || rec.appeal.reason || "under review")
+          : "";
+        return [
+          rec.ref_code + " · " + rec.plate + " · " + rec.location,
+          "Igihe: " + rec.time_str + " · Inzira: " + rec.corridor + " · Icyaha: " + rec.offense,
+          "Amafaranga: " + rec.fine_rwf + " RWF · Ambulance: " + (evidence.ambulance_id || "—"),
+          "Snapshot: " + (evidence.snapshot_id || "—") + " · Kamera: " + (evidence.camera || "—") + appeal
+        ].join("\n");
+      }).join("\n\n");
+    }
+
+    async function lookup() {
+      const value = document.getElementById("portalQuery").value.trim();
+      if (!value) return;
+      const key = /^IRM-/i.test(value) ? "ref" : "plate";
+      try {
+        const response = await fetch("/api/verify?" + key + "=" + encodeURIComponent(value));
+        const data = await response.json();
+        renderRecords(data.records);
+      } catch (err) {
+        document.getElementById("portalResult").textContent = "Verification ntiboneka: " + err.message;
+      }
+    }
+
+    document.getElementById("portalLookup").addEventListener("click", lookup);
+    document.getElementById("portalQuery").addEventListener("keydown", function (event) {
+      if (event.key === "Enter") lookup();
+    });
+    document.getElementById("portalAll").addEventListener("click", async function () {
+      const response = await fetch("/api/verify");
+      const data = await response.json();
+      renderRecords(data.records);
+    });
+    document.getElementById("portalAppeal").addEventListener("click", async function () {
+      const ref = document.getElementById("portalRef").value.trim();
+      const reason = document.getElementById("portalReason").value.trim();
+      const box = document.getElementById("appealResult");
+      if (!ref || !reason) {
+        box.textContent = "Andika verification code n'impamvu y'ubujurire.";
+        return;
+      }
+      try {
+        if (!window.inziraAuth) throw new Error("Security helper not loaded");
+        const data = await window.inziraAuth.post("/api/appeal", { ref: ref, reason: reason });
+        box.textContent = data.ok
+          ? "Ubujurire " + data.ref_code + " bwakiriwe — " + data.status + "."
+          : (data.reason || "Ubujurire ntibwakiriwe.");
+      } catch (err) {
+        box.textContent = "Ubujurire ntibwashobotse: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

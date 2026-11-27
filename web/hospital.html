@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="rw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111c">
+  <title>INZIRA AI • Hospital ER Triage</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    body { background: #050b13; }
+    .er-shell { max-width: 1180px; margin: 22px auto; padding: 0 18px 40px; }
+    .er-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .er-head h2 { font-size: 22px; margin: 0 0 4px; }
+    .er-head p { color: var(--muted); margin: 0; font-size: 13px; }
+    .er-badge { border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 12px; color: var(--cyan); background: rgba(91,184,255,.08); }
+    .er-banner { border: 1px solid rgba(53,224,138,.35); background: rgba(53,224,138,.08); color: #bff7d9; border-radius: 12px; padding: 13px 16px; margin-bottom: 16px; font-size: 14px; }
+    .er-banner.urgent { border-color: rgba(255,91,107,.5); background: rgba(255,91,107,.1); color: #ffc3ca; animation: erPulse 1s infinite alternate; }
+    @keyframes erPulse { from { opacity: .72; } to { opacity: 1; } }
+    .er-clock { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .er-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .er-card h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 10px; }
+    .clock-main { text-align: center; }
+    .clock-main .digits { font-size: 58px; line-height: 1; font-weight: 800; letter-spacing: -.04em; color: var(--green); font-variant-numeric: tabular-nums; }
+    .clock-main.urgent .digits { color: #ff6b7a; }
+    .clock-main small { display: block; color: var(--muted); margin-top: 8px; }
+    .metric { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .metric.priority { color: #ff8a97; font-size: 20px; }
+    .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .er-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(255,255,255,.07); font-size: 13px; }
+    .kv:last-child { border-bottom: 0; }
+    .kv span:first-child { color: var(--muted); }
+    .kv span:last-child { text-align: right; }
+    .triage-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; }
+    .triage-row:last-child { border-bottom: 0; }
+    .triage-row.active { color: var(--green); font-weight: 700; }
+    .check { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .check:last-child { border-bottom: 0; }
+    .check.done { color: var(--green); }
+    .check button { font-size: 11px; padding: 5px 9px; }
+    .er-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .er-links a { color: var(--cyan); font-size: 12px; text-decoration: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; }
+    @media (max-width: 860px) {
+      .er-clock { grid-template-columns: 1fr 1fr; }
+      .er-grid { grid-template-columns: 1fr; }
+      .clock-main .digits { font-size: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark logo">IZ</div>
+      <div>
+        <h1>INZIRA AI — Smart Traffic &amp; Emergency Corridor Control</h1>
+        <p>Kigali • Rwanda • INZIRA Smart Mobility</p>
+      </div>
+    </div>
+    <span class="er-badge" id="erStatus">CONNECTING TO COMMAND…</span>
+  </header>
+
+  <main class="er-shell">
+    <div class="er-head">
+      <div>
+        <h2>Emergency Department · Triage Board</h2>
+        <p>CHUK / King Faisal Hospital · SAMU 912 · live from INZIRA AI command</p>
+      </div>
+      <button id="btnRead" class="btn small">🔊 Soma ubutumwa</button>
+    </div>
+
+    <div id="erBanner" class="er-banner">🏥 Hospital ER sync yitegure…</div>
+
+    <section class="er-clock">
+      <div class="er-card clock-main" id="clockCard">
+        <h3>Arrival countdown</h3>
+        <div class="digits" id="etaClock">--:--</div>
+        <small id="etaSub">Waiting for ambulance telemetry</small>
+      </div>
+      <div class="er-card"><h3>Patient priority</h3><div class="metric priority" id="priorityTxt">P1 TRAUMA</div><div class="metric-label" id="severityTxt">critical · highest triage</div></div>
+      <div class="er-card"><h3>Incoming unit</h3><div class="metric" id="unitTxt">AMB_01</div><div class="metric-label" id="speedTxt">-- km/h</div></div>
+      <div class="er-card"><h3>ER gate</h3><div class="metric" id="gateTxt">Gate B</div><div class="metric-label" id="hospitalTxt">CHUK / King Faisal Hospital</div></div>
+    </section>
+
+    <section class="er-grid">
+      <div class="er-card">
+        <h3>Active ambulance telemetry</h3>
+        <div class="kv"><span>Corridor</span><span id="corridorTxt">Eastern Corridor</span></div>
+        <div class="kv"><span>Route</span><span id="routeTxt">Kayonza Axis → Kigali</span></div>
+        <div class="kv"><span>Current node</span><span id="nodeTxt">Kayonza Axis</span></div>
+        <div class="kv"><span>LoRa RSSI</span><span id="rssiTxt">-74 dBm (MESH OK)</span></div>
+        <div class="kv"><span>Siren</span><span id="sirenTxt">42 dB / 620 Hz</span></div>
+        <div class="kv"><span>Signal mode</span><span id="modeTxt">NORMAL AI</span></div>
+        <div class="kv"><span>Time saved</span><span id="savedTxt">0 min</span></div>
+      </div>
+      <div class="er-card">
+        <h3>Triage queue</h3>
+        <div id="triageList"><div class="triage-row">Waiting for units…</div></div>
+      </div>
+      <div class="er-card">
+        <h3>ER readiness checklist</h3>
+        <div class="check" id="chkGate"><span>Clear ambulance gate</span><button class="btn ghost small" data-check="chkGate">Confirm</button></div>
+        <div class="check" id="chkTeam"><span>Trauma team assembled</span><button class="btn ghost small" data-check="chkTeam">Confirm</button></div>
+        <div class="check" id="chkStretcher"><span>Stretcher + oxygen ready</span><button class="btn ghost small" data-check="chkStretcher">Confirm</button></div>
+      </div>
+      <div class="er-card">
+        <h3>Corridor strip</h3>
+        <svg id="erCorridor" viewBox="0 0 1000 220" width="100%" height="150" role="img" aria-label="Live corridor nodes"></svg>
+      </div>
+    </section>
+
+    <div class="er-links">
+      <a href="/">← Command dashboard</a>
+      <a href="/driver">📱 Driver view</a>
+      <a href="/verify">🔍 Irembo / RNP verification</a>
+      <a href="/account">👤 Account</a>
+      <a href="/demo">🌍 Public demo</a>
+    </div>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const text = (value, fallback) => (value === undefined || value === null || value === "" ? fallback : String(value));
+    let baseSeconds = null;
+    let remaining = null;
+    let latest = null;
+
+    function clock(seconds) {
+      const s = Math.max(0, Math.floor(Number(seconds) || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function renderCorridor(s) {
+      const svg = $("erCorridor");
+      const nodes = s.nodes || [];
+      if (!nodes.length) return;
+      svg.replaceChildren();
+      const pts = nodes.map((n) => `${Number(n.x) * 10},${Number(n.y) * 2.2}`).join(" ");
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      line.setAttribute("points", pts);
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", s.green_wave_active ? "#35e08a" : "#28405c");
+      line.setAttribute("stroke-width", "6");
+      line.setAttribute("stroke-linecap", "round");
+      svg.appendChild(line);
+      nodes.forEach((n) => {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", Number(n.x) * 10);
+        c.setAttribute("cy", Number(n.y) * 2.2);
+        c.setAttribute("r", n.name === s.active_node ? "9" : "6");
+        c.setAttribute("fill", s.green_wave_active && n.name === s.active_node ? "#35e08a" : "#ffc857");
+        svg.appendChild(c);
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", Number(n.x) * 10 + 12);
+        label.setAttribute("y", Number(n.y) * 2.2 + 4);
+        label.setAttribute("fill", "#bdd0e2");
+        label.setAttribute("font-size", "18");
+        label.textContent = n.name || "Node";
+        svg.appendChild(label);
+      });
+    }
+
+    function render(s) {
+      latest = s;
+      const seconds = Number(s.er_countdown_seconds);
+      if (baseSeconds !== seconds) {
+        baseSeconds = seconds;
+        remaining = seconds;
+      }
+      const urgent = remaining !== null && remaining <= 120;
+      $("etaClock").textContent = clock(remaining);
+      $("clockCard").classList.toggle("urgent", urgent);
+      $("etaSub").textContent = `ETA ${text(s.ambulance && s.ambulance.eta_min, "--")} min · ${text(s.green_wave_active ? "green wave active" : "approaching")}`;
+      $("priorityTxt").textContent = text(s.patient_priority, "P1 TRAUMA");
+      $("severityTxt").textContent = `${text(s.ambulance && s.ambulance.severity, "critical")} · highest triage`;
+      $("unitTxt").textContent = text(s.amb_id, "AMB_01");
+      $("speedTxt").textContent = `${text(s.ambulance && s.ambulance.speed, s.speed)} km/h`;
+      $("gateTxt").textContent = text(s.er_gate, "Gate B");
+      $("hospitalTxt").textContent = text(s.hospital_target, "CHUK / King Faisal Hospital");
+      $("corridorTxt").textContent = text(s.corridor_label, "Eastern Corridor");
+      $("routeTxt").textContent = text(s.ambulance && s.ambulance.route, "Kayonza Axis → Kigali");
+      $("nodeTxt").textContent = text(s.active_node, "Kayonza Axis");
+      $("rssiTxt").textContent = text(s.lora_rssi, "-74 dBm (MESH OK)");
+      $("sirenTxt").textContent = `${text(s.siren_db, 42)} dB / ${text(s.siren_hz, 620)} Hz`;
+      $("modeTxt").textContent = s.mode === "NORMAL" ? "NORMAL AI" : text(s.mode, "NORMAL AI");
+      $("savedTxt").textContent = `${text(s.time_saved_min, 0)} min`;
+      const sync = s.er_sync;
+      $("erBanner").textContent = sync
+        ? `🏥 ${text(sync.hospital, s.hospital_target)} · ${text(sync.message, "Trauma Unit arriving")} · ${sync.sent ? "webhook OK" : "dashboard local"}`
+        : "🏥 Hospital ER sync yitegure — green wave yose yohereza countdown kuri 912/SAMU.";
+      $("erBanner").classList.toggle("urgent", urgent);
+      $("erStatus").textContent = sync ? (sync.sent ? "ER WEBHOOK OK" : "ER SYNC LOCAL") : "LIVE TELEMETRY";
+      const rows = (s.ambulances || []).map((u) => {
+        const row = document.createElement("div");
+        row.className = "triage-row" + (u.id === s.amb_id ? " active" : "");
+        row.innerHTML = `<span>${u.id === s.amb_id ? "▶ " : ""}${text(u.id, "AMB")}</span><span>P${text(u.priority, 2)} · ${text(u.severity, "critical")} · ${text(u.eta_min, "--")} min</span>`;
+        return row;
+      });
+      $("triageList").replaceChildren(...(rows.length ? rows : [Object.assign(document.createElement("div"), { className: "triage-row", textContent: "Waiting for units…" })]));
+      renderCorridor(s);
+    }
+
+    async function refresh() {
+      try {
+        const response = await fetch("/api/status", { cache: "no-store" });
+        if (response.ok) render(await response.json());
+      } catch (_) { $("erStatus").textContent = "RECONNECTING…"; }
+    }
+
+    function tick() {
+      if (remaining !== null && remaining > 0) remaining -= 1;
+      if (latest) {
+        $("etaClock").textContent = clock(remaining);
+        const urgent = remaining !== null && remaining <= 120;
+        $("clockCard").classList.toggle("urgent", urgent);
+        $("erBanner").classList.toggle("urgent", urgent);
+      }
+    }
+
+    function speak() {
+      if (!latest || !("speechSynthesis" in window)) return;
+      const msg = `Ubutabazi ${text(latest.amb_id, "AMB_01")} buzagera kuri ${text(latest.er_gate, "Gate B")} mu minota ${text(latest.ambulance && latest.ambulance.eta_min, "--")}. Irembo rirategure.`;
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = "rw-RW";
+      u.rate = 0.95;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }
+
+    document.querySelectorAll("[data-check]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const row = $(button.dataset.check);
+        row.classList.add("done");
+        button.textContent = "✓ Done";
+        button.disabled = true;
+      });
+    });
+    $("btnRead").addEventListener("click", speak);
+
+    refresh();
+    setInterval(refresh, 1000);
+    setInterval(tick, 1000);
+    try {
+      const stream = new EventSource("/api/stream");
+      stream.onmessage = () => refresh();
+    } catch (_) { /* polling is enough */ }
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>

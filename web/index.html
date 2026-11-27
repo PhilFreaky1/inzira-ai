@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="rw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INZIRA AI • Rwanda National Command</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark logo">IZ</div>
+      <div>
+        <h1>INZIRA AI — Smart Traffic &amp; Emergency Corridor Control</h1>
+        <p>Kigali • Rwanda • INZIRA Smart Mobility</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <label class="corridor-switch">
+        <span>Corridor</span>
+        <select id="corridorSel" aria-label="Corridor switcher">
+          <option value="EAST">Eastern: Kayonza — Kigali</option>
+          <option value="NORTH">Northern: Musanze — Kigali</option>
+          <option value="SOUTH">Southern: Huye — Kigali</option>
+        </select>
+      </label>
+      <div class="status" id="solarBadge">🔋 96%</div>
+      <div class="status" id="aqiBadge">🌿 AQI 38</div>
+      <div class="status" id="radioBadge">📡 LoRa: -- dBm · 🔊 -- dB / -- Hz</div>
+      <a class="status optional-link" href="/hospital" title="Hospital ER triage screen" data-roles="Admin,Hospital">🏥 ER</a>
+      <a class="status optional-link" href="/driver" title="Driver alert PWA" data-roles="Admin,Driver">📱 Driver</a>
+      <a class="status optional-link" href="/verify" title="Irembo / RNP verification" data-roles="Admin,Traffic Officer,Hospital,Public User">🔍 Verify</a>
+      <a class="status optional-link" href="/account" title="Account and roles" data-roles="Admin,Traffic Officer,Hospital,Driver,Public User">👤 Account</a>
+      <a class="status" href="/demo" title="Public read-only demo">🌍 Demo</a>
+      <div class="status" id="connection"><span class="dot"></span><span id="connection-text">Offline demo</span></div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel map-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Ikarita ry'ibikorwa</h2>
+          <p id="routeInfo">AMB_01 · Eastern Corridor → CHUK / King Faisal · ETA -- min</p>
+          <p>Node iriho: <b id="activeNode">Kayonza Axis</b> · Umuvuduko: <b id="speedInfo">65 km/h</b></p>
+          <p class="er-banner" id="erBanner" hidden>🏥 Hospital ER sync</p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+          <span class="chip" id="modeBadge">NORMAL AI</span>
+          <span class="chip" id="map-mode">SIMULATION</span>
+        </div>
+      </div>
+
+      <svg id="map" viewBox="0 0 1000 700" role="img" aria-label="Kigali traffic map">
+        <defs>
+          <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+            <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#1b2b3d" stroke-width="1"/>
+          </pattern>
+          <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="7" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect width="1000" height="700" fill="#0b1420"/>
+        <rect width="1000" height="700" fill="url(#grid)"/>
+        <g id="roads"></g>
+        <g id="corridor"></g>
+        <g id="signals"></g>
+        <g id="units"></g>
+        <g id="violations"></g>
+        <g id="labels"></g>
+      </svg>
+
+      <section class="corridor-strip">
+        <div class="panel-head compact">
+          <div>
+            <h2 id="corrTitle">Eastern Corridor (Kayonza — Rwamagana — Kigali)</h2>
+            <p id="hospTxt">CHUK / King Faisal Hospital · Gate B</p>
+          </div>
+          <div class="corridor-metrics">
+            <span class="chip small">ETA <b id="etaTxt">-- min</b></span>
+            <span class="chip small">Saved <b id="savedTxt">0 min</b></span>
+          </div>
+        </div>
+        <svg id="corridorMap" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="National emergency corridor"></svg>
+        <div id="realMap" class="real-map" hidden aria-label="Real map of Kayonza–Rwamagana–Kigali corridor"></div>
+        <div id="mapNote" class="map-note" hidden></div>
+        <div class="ussd-line">
+          <span class="ussd-code">📱 *801#</span>
+          <input id="ussdInput" value="*801*1#" aria-label="USSD code" spellcheck="false">
+          <button id="btn-ussd" class="btn small">Trigger Green Wave</button>
+          <span id="ussdResponse" class="ussd-response">Kabuhariwe phone · zero internet</span>
+        </div>
+      </section>
+
+      <div class="vision-bar">
+        <span>🏍️ Motos: <b id="vMoto">12</b></span>
+        <span>🚗 Imodoka: <b id="vCar">4</b></span>
+        <span>🚌 Bisi (Tap&Go): <b id="vBus">1</b></span>
+        <span>🚛 Amakamyo: <b id="vTruck">0</b></span>
+        <span>🔊 Siren AI: <b id="sirenDb">-- dB / -- Hz</b></span>
+        <span>🌱 CO₂ saved: <b id="co2Saved">0.00 kg</b></span>
+        <span>⛽ Fuel saved: <b id="fuelBadge">0 L</b></span>
+        <span>⏱️ Time saved: <b id="timeBadge">0 min</b></span>
+        <span>🚓 Stolen-plate hits: <b id="watchHits">0</b></span>
+      </div>
+
+      <div class="legend">
+        <span><i class="swatch green"></i>Icyatsi / Green wave</span>
+        <span><i class="swatch red"></i>Itara ritukura</span>
+        <span><i class="swatch blue"></i>Ambulance / Polisi</span>
+        <span><i class="swatch amber"></i>Ibyabaye (violation)</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel stats">
+        <div class="stat"><span>Umuvundo (PCU)</span><strong id="stat-density">0.0</strong></div>
+        <div class="stat"><span>GREEN DURATION</span><strong id="stat-green">15s</strong></div>
+        <div class="stat"><span>Green waves</span><strong id="stat-waves">0</strong></div>
+        <div class="stat"><span>Ibyabaye</span><strong id="stat-violations">0</strong></div>
+        <div class="stat"><span>CO₂ saved</span><strong id="stat-co2">0.00 kg</strong></div>
+      </section>
+
+      <section class="panel triage-panel">
+        <div class="panel-head compact">
+          <h2>Multi-Ambulance Triage</h2>
+          <span class="chip small" id="triage-selected">—</span>
+        </div>
+        <div id="triageList" class="triage-list"><div class="triage-empty">Nta unit ikora — teganya simisiyon.</div></div>
+      </section>
+
+      <section class="panel controls admin-only">
+        <h2>Admin — Kugenzura sisitemu</h2>
+        <div class="btn-grid">
+          <button id="btn-wave" class="btn primary">🚑 Green wave</button>
+          <button id="btn-violation" class="btn danger">📸 ANPR Alert</button>
+          <button id="btn-siren" class="btn">🔊 Siren backup</button>
+          <button id="btn-stolen" class="btn danger">🚓 Stolen plate</button>
+          <button id="btn-triage" class="btn">🏥 Add critical AMB</button>
+          <button id="btn-er" class="btn">🏥 ER 912 Sync</button>
+          <button id="btn-rain" class="btn">🌧️ Rain Safety</button>
+          <button id="btn-reset" class="btn ghost">Reset / Normal</button>
+          <a class="btn ghost" href="/verify" target="_blank" rel="noopener">🔍 /verify portal</a>
+          <button id="btn-export" class="btn ghost" title="Download RNP evidence CSV">⬇ RNP CSV</button>
+        </div>
+        <label class="voice-toggle"><input type="checkbox" id="voiceToggle"> 🗣️ Kinyarwanda Voice Alerts</label>
+        <p class="hint" id="hint">Kanda buto kugira ngo ugerageze PCU, LoRa, USSD *801#, ANPR, ER sync, triage na CO₂.</p>
+      </section>
+
+      <section class="panel verify-panel">
+        <div class="panel-head compact">
+          <h2>Irembo / RNP Verify</h2>
+          <span class="chip small">SQLite ledger</span>
+        </div>
+        <div class="verify-line">
+          <input id="verifyPlate" placeholder="RAG 412 B or IRM-12345" aria-label="Plate or verification code" spellcheck="false">
+          <button id="btn-verify-lookup" class="btn small">Verify</button>
+        </div>
+        <div id="verifyResult" class="verify-result">Andika pulaki cyangwa verification code kugira ngo ubone ibimenyetso.</div>
+        <div class="verify-line">
+          <input id="appealReason" placeholder="Impamvu y'ubujurire" aria-label="Appeal reason">
+          <button id="btn-appeal" class="btn small">File appeal</button>
+        </div>
+      </section>
+
+      <section class="panel feed-panel">
+        <div class="panel-head compact">
+          <h2>Ikibanze mu gihe nyacyo</h2>
+          <span class="chip small" id="event-count">0</span>
+        </div>
+        <ul id="feed" class="feed"><li class="empty">Nta makuru yete... aratangira vuba.</li></ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    INZIRA Smart Mobility • Prototype — PCU vision • LoRa green wave • *801# USSD • Irembo/RNP ledger • ER 912 sync • CO₂ tracker
+    <span id="bus-api">window.inziraBus.push(event)</span>
+  </footer>
+
+  <script src="common.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

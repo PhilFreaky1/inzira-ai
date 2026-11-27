@@ -1,0 +1,9 @@
+# Optional: needed only for real camera inference (AI vision mode on a local PC/Pi).
+# The deployed web platform, simulator, accounts and tests do NOT need these.
+ultralytics>=8.3.0
+opencv-python>=4.10.0
+numpy>=1.26.0
+
+# Optional ANPR on captured plate crops (needs Tesseract OCR installed too).
+pytesseract>=0.3.10
+Pillow>=10.0.0

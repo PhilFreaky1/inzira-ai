@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="INZIRA AI">
+  <rect width="512" height="512" rx="96" fill="#07111c"/>
+  <circle cx="256" cy="256" r="210" fill="none" stroke="#35e08a" stroke-width="18"/>
+  <path d="M118 316 L256 118 L394 316" fill="none" stroke="#ffc857" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M168 316 H344" stroke="#5bb8ff" stroke-width="26" stroke-linecap="round"/>
+  <text x="256" y="430" text-anchor="middle" font-family="Arial, sans-serif" font-size="92" font-weight="700" fill="#e8f2ff">IZ</text>
+</svg>

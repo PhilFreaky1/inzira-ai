@@ -1,0 +1,20 @@
+{
+  "name": "INZIRA AI — Driver & ER Companion",
+  "short_name": "INZIRA AI",
+  "description": "Kinyarwanda green-wave alerts for drivers and live ER triage countdowns.",
+  "start_url": "/driver",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050b13",
+  "theme_color": "#ff3b4e",
+  "lang": "rw",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="rw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INZIRA AI • Choose new password</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="reset">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark logo">IZ</div>
+      <div>
+        <h1>INZIRA AI — Smart Traffic &amp; Emergency Corridor Control</h1>
+        <p>Kigali • Rwanda • INZIRA Smart Mobility</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <section class="auth-card">
+      <div class="auth-eyebrow">ACCOUNT RECOVERY</div>
+      <h2>Choose a new password</h2>
+      <p class="auth-sub">Reset tokens expire after 30 minutes and can be used once.</p>
+      <form id="resetForm">
+        <label>Reset token<input id="resetToken" type="text" required spellcheck="false" placeholder="Paste token from reset link"></label>
+        <label>New password<input id="resetPassword" type="password" required minlength="12" autocomplete="new-password" placeholder="At least 12 characters"></label>
+        <label>Confirm password<input id="resetConfirm" type="password" required minlength="12" autocomplete="new-password" placeholder="Repeat new password"></label>
+        <button id="resetSubmit" class="btn primary block" type="submit" data-label="Update password">Update password</button>
+      </form>
+      <div id="resetMsg" class="auth-message"></div>
+      <div class="auth-links"><a href="/login">← Back to sign in</a></div>
+    </section>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

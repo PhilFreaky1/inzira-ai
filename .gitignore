@@ -1,0 +1,17 @@
+# Databases and secrets — never upload these to GitHub
+*.db
+*.db-wal
+*.db-shm
+.env
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local media / captures
+*.mp4
+*.avi
+*.log

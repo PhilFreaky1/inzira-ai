@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="rw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INZIRA AI • Create account</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="register">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark logo">IZ</div>
+      <div>
+        <h1>INZIRA AI — Smart Traffic &amp; Emergency Corridor Control</h1>
+        <p>Kigali • Rwanda • INZIRA Smart Mobility</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <section class="auth-card wide">
+      <div class="auth-eyebrow">RWANDA SMART MOBILITY PLATFORM</div>
+      <h2>Create account</h2>
+      <p class="auth-sub">New accounts start as <b>Public User</b>. Only an Admin can grant Traffic Officer, Hospital or Driver access.</p>
+      <form id="registerForm">
+        <label>Full name<input id="regName" type="text" required minlength="2" maxlength="80" autocomplete="name" placeholder="Izina ryuzuye"></label>
+        <label>Email address<input id="regEmail" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+        <label>Phone number<input id="regPhone" type="tel" required autocomplete="tel" placeholder="0788000000 or +250788000000"></label>
+        <div class="auth-grid">
+          <label>Password<input id="regPassword" type="password" required minlength="12" autocomplete="new-password" placeholder="At least 12 characters"></label>
+          <label>Confirm password<input id="regConfirm" type="password" required minlength="12" autocomplete="new-password" placeholder="Repeat password"></label>
+        </div>
+        <button id="registerSubmit" class="btn primary block" type="submit" data-label="Create account">Create account</button>
+      </form>
+      <div id="registerMsg" class="auth-message"></div>
+      <div class="auth-links">
+        <a href="/login">Already have an account? Sign in</a>
+        <a href="/demo">Public demo</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

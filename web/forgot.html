@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="rw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INZIRA AI • Reset password</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="forgot">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark logo">IZ</div>
+      <div>
+        <h1>INZIRA AI — Smart Traffic &amp; Emergency Corridor Control</h1>
+        <p>Kigali • Rwanda • INZIRA Smart Mobility</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <section class="auth-card">
+      <div class="auth-eyebrow">ACCOUNT RECOVERY</div>
+      <h2>Forgot password</h2>
+      <p class="auth-sub">Enter your account email. A single-use reset token is created for 30 minutes.</p>
+      <form id="forgotForm">
+        <label>Email address<input id="forgotEmail" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+        <button id="forgotSubmit" class="btn primary block" type="submit" data-label="Create reset link">Create reset link</button>
+      </form>
+      <div id="forgotMsg" class="auth-message"></div>
+      <div class="auth-note">Production deployment must connect the reset token to an SMTP/API sender. Until credentials are configured, the demo token is shown here.</div>
+      <div class="auth-links"><a href="/login">← Back to sign in</a></div>
+    </section>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
