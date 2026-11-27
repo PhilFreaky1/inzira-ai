@@ -653,6 +653,7 @@
 
   function loadStyle(href) {
     return new Promise((resolve) => {
+      if (document.querySelector('link[rel="stylesheet"][href="' + href + '"]')) return resolve();
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = href;
@@ -778,8 +779,8 @@
     }
     try {
       if (provider === "leaflet") {
-        await loadStyle("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
-        await loadScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");
+        await loadStyle("vendor/leaflet.css?v=1");
+        await loadScript("/vendor/leaflet.js");
         if (!window.L) throw new Error("Leaflet ntiyageze");
         realMapApi = "leaflet";
         realMap = window.L.map(target, { center: [-1.938, 30.06], zoom: 10 });
@@ -870,7 +871,7 @@
       emit({ type: "telemetry", lora_rssi: `${-70 - (simTick % 12)} dBm (MESH OK)`,
         siren_db: 40 + (simTick % 9), siren_hz: 600 + (simTick % 140) });
     }
-    if (simTick % 13 === 0) {
+    if (simTick % 61 === 0) {
       emit({ type: "violation", kind: "red_light", plate: `RW-DEMO-${simTick}`, junction: "J01",
         lat: -1.9443, lon: 30.0621, message: "Yarenze itara ritukura", officer_notified: "Polisi ya Kigali CBD" });
     }

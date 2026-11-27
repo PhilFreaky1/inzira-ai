@@ -5,7 +5,10 @@
   <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>INZIRA AI • Rwanda National Command</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=7">
+  <!-- Leaflet is served locally so the real Rwanda map can never be blocked by a CDN. -->
+  <link rel="stylesheet" href="vendor/leaflet.css?v=1">
+  <script src="vendor/leaflet.js?v=1" data-map-lib="/vendor/leaflet.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -162,6 +165,6 @@
   </footer>
 
   <script src="common.js?v=3"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

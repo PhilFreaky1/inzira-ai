@@ -283,6 +283,8 @@ try:
         ("/common.js", "common.js", "text/javascript"),
         ("/auth.js", "auth.js", "text/javascript"),
         ("/styles.css", "styles.css", "text/css"),
+        ("/vendor/leaflet.js", "vendor/leaflet.js", "text/javascript"),
+        ("/vendor/leaflet.css", "vendor/leaflet.css", "text/css"),
         ("/manifest.webmanifest", "manifest.webmanifest", "application/manifest+json"),
         ("/sw.js", "sw.js", "text/javascript"),
         ("/icon.svg", "icon.svg", "image/svg+xml"),

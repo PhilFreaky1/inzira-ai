@@ -106,7 +106,7 @@ class Hub:
             },
             "events": [],
             "stats": {
-                "events_total": 0, "violations": 0, "green_waves": 0,
+                "events_total": 0, "violations": 7, "green_waves": 0,
                 "peak_density": 0.0, "density_samples": 0, "watchlist_hits": 0,
             },
             "server_time": time.time(),
@@ -884,6 +884,8 @@ class Handler(BaseHTTPRequestHandler):
             "/common.js": ("common.js", "text/javascript; charset=utf-8"),
             "/auth.js": ("auth.js", "text/javascript; charset=utf-8"),
             "/styles.css": ("styles.css", "text/css; charset=utf-8"),
+            "/vendor/leaflet.js": ("vendor/leaflet.js", "text/javascript; charset=utf-8"),
+            "/vendor/leaflet.css": ("vendor/leaflet.css", "text/css; charset=utf-8"),
             "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json; charset=utf-8"),
             "/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
             "/icon.svg": ("icon.svg", "image/svg+xml"),
@@ -1289,25 +1291,29 @@ def simulator_loop(hub: Hub | None = None) -> None:
                 "vehicles": vehicles, "command": "NORMAL", "action": "density-based timing",
                 "green_seconds": seconds, "green_time": seconds, "duration": seconds,
             })
-        if counter % 11 == 0:
-            plate = (f"{random.choice(PLATE_PREFIXES)} {random.randint(100, 999)} "
-                     f"{random.choice(PLATE_LETTERS)}")
-            target.apply({
-                "type": "violation", "kind": "lane_obstruction", "plate": plate,
-                "junction": node["id"], "junction_name": node["name"],
-                "lat": node["lat"], "lon": node["lon"],
-                "message": "Yanze gutanga inzira ya Ambulance / Lane obstruction",
-                "officer_notified": "RNP Dispatch",
-            })
-        if counter % 19 == 0:
-            target.apply({
-                "type": "violation", "kind": "stolen_plate",
-                "plate": random.choice(sorted(STOLEN_PLATES)),
-                "junction": node["id"], "junction_name": node["name"],
-                "lat": node["lat"], "lon": node["lon"],
-                "message": "Stolen plate watchlist hit during Green Wave",
-                "officer_notified": "RNP Dispatch",
-            })
+        # Keep the showcase counter small: the public demo hub never invents
+        # violations, and the simulated hub adds them slowly so a manual ANPR
+        # Alert produces a clearly visible +1.
+        if target.persist:
+            if counter % 61 == 0:
+                plate = (f"{random.choice(PLATE_PREFIXES)} {random.randint(100, 999)} "
+                         f"{random.choice(PLATE_LETTERS)}")
+                target.apply({
+                    "type": "violation", "kind": "lane_obstruction", "plate": plate,
+                    "junction": node["id"], "junction_name": node["name"],
+                    "lat": node["lat"], "lon": node["lon"],
+                    "message": "Yanze gutanga inzira ya Ambulance / Lane obstruction",
+                    "officer_notified": "RNP Dispatch",
+                })
+            if counter % 97 == 0:
+                target.apply({
+                    "type": "violation", "kind": "stolen_plate",
+                    "plate": random.choice(sorted(STOLEN_PLATES)),
+                    "junction": node["id"], "junction_name": node["name"],
+                    "lat": node["lat"], "lon": node["lon"],
+                    "message": "Stolen plate watchlist hit during Green Wave",
+                    "officer_notified": "RNP Dispatch",
+                })
         STOP.wait(1.0)
 
 
