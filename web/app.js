@@ -636,6 +636,9 @@
   let realMap = null;
   let realMapApi = "";
   let realRoute = null;
+  let rwandaLayer = null;
+  let countryView = false;
+  const RWANDA_VIEW_BOUNDS = [[-2.92, 28.84], [-1.05, 30.90]];
   const realMarkers = {};
 
   function loadScript(src) {
@@ -678,7 +681,19 @@
     };
   }
 
+  function updateMapViewButton() {
+    const button = el("btn-map-view");
+    if (!button) return;
+    button.textContent = countryView ? "🚑 Corridor view" : "🇷🇼 Rwanda view";
+    button.setAttribute("aria-pressed", countryView ? "true" : "false");
+    button.title = countryView
+      ? "Zoom back to the Kayonza — Kigali corridor"
+      : "Show the whole country of Rwanda";
+  }
+
   function fitRoute() {
+    countryView = false;
+    updateMapViewButton();
     const points = routeCoords();
     if (realMapApi === "leaflet" && realMap && window.L) {
       realMap.fitBounds(window.L.latLngBounds(points.map(([lng, lat]) => [lat, lng])), {
@@ -694,6 +709,25 @@
     } else if (realMapApi === "google" && realMap && window.google) {
       const bounds = new window.google.maps.LatLngBounds();
       points.forEach(([lng, lat]) => bounds.extend({ lat, lng }));
+      realMap.fitBounds(bounds);
+    }
+  }
+
+  // Show the whole country first: the real map of Rwanda, with the corridor
+  // drawn inside it. The Corridor button zooms back to the operational view.
+  function fitRwanda() {
+    countryView = true;
+    updateMapViewButton();
+    if (realMapApi === "leaflet" && realMap && window.L) {
+      const bounds = rwandaLayer && rwandaLayer.getBounds
+        ? rwandaLayer.getBounds()
+        : window.L.latLngBounds(RWANDA_VIEW_BOUNDS);
+      realMap.fitBounds(bounds, { padding: [28, 28] });
+    } else if (realMapApi === "mapbox" && realMap && realMap.fitBounds) {
+      realMap.fitBounds([[28.84, -2.92], [30.90, -1.05]], { padding: 45, duration: 0 });
+    } else if (realMapApi === "google" && realMap && window.google) {
+      const bounds = new window.google.maps.LatLngBounds();
+      RWANDA_VIEW_BOUNDS.forEach(([lat, lng]) => bounds.extend({ lat, lng }));
       realMap.fitBounds(bounds);
     }
   }
@@ -786,7 +820,8 @@
         realMap = window.L.map(target, { center: [-1.938, 30.06], zoom: 10 });
         window.L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> '
-            + '&copy; <a href="https://carto.com/attributions">CARTO</a>',
+            + '&copy; <a href="https://carto.com/attributions">CARTO</a> '
+            + '· boundary: <a href="https://www.naturalearthdata.com/">Natural Earth</a>',
           subdomains: "abcd", maxZoom: 19,
         }).addTo(realMap);
         realRoute = window.L.polyline(
@@ -794,6 +829,21 @@
           { color: "#35e08a", weight: 5, opacity: 0.9 }
         ).addTo(realMap);
         fitRoute();
+        fetch("/vendor/rwanda.geo.json", { cache: "no-store" })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((geo) => {
+            if (!geo || !window.L || !realMap) return;
+            rwandaLayer = window.L.geoJSON(geo, {
+              style: {
+                color: "#43e2d0", weight: 2, opacity: 0.8,
+                fill: true, fillColor: "#35e08a", fillOpacity: 0.05,
+              },
+              interactive: false,
+            }).addTo(realMap);
+            rwandaLayer.bindTooltip("🇷🇼 Rwanda", { sticky: true });
+            fitRwanda();
+          })
+          .catch(() => { /* tile map still works if the boundary is unavailable */ });
       } else if (provider === "mapbox") {
         await loadStyle("https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.css");
         await loadScript("https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.js");
@@ -1023,6 +1073,9 @@
       speakRw("Ambulance yihutirwa yinjiriye muri gahunda. Inzira iyobowe na yo.");
     });
     el("btn-ussd").addEventListener("click", () => sendUssd(el("ussdInput").value));
+    el("btn-map-view").addEventListener("click", () => {
+      if (countryView) fitRoute(); else fitRwanda();
+    });
     el("corridorSel").addEventListener("change", (event) => {
       const code = event.target.value;
       state.corridor = code;

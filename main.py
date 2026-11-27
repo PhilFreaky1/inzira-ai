@@ -285,6 +285,7 @@ try:
         ("/styles.css", "styles.css", "text/css"),
         ("/vendor/leaflet.js", "vendor/leaflet.js", "text/javascript"),
         ("/vendor/leaflet.css", "vendor/leaflet.css", "text/css"),
+        ("/vendor/rwanda.geo.json", "vendor/rwanda.geo.json", "application/json"),
         ("/manifest.webmanifest", "manifest.webmanifest", "application/manifest+json"),
         ("/sw.js", "sw.js", "text/javascript"),
         ("/icon.svg", "icon.svg", "image/svg+xml"),

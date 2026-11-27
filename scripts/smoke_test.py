@@ -101,7 +101,11 @@ for path, needle in (
     ("/verify", "Irembo / RNP"),
     ("/common.js", "inziraAuth"),
     ("/auth.js", "registerForm"),
+    ("/app.js", "rwanda.geo.json"),
     ("/styles.css", "topbar-right"),
+    ("/vendor/leaflet.js", "Leaflet 1.9.4"),
+    ("/vendor/leaflet.css", "leaflet-container"),
+    ("/vendor/rwanda.geo.json", '"name":"Rwanda"'),
     ("/manifest.webmanifest", "start_url"),
 ):
     code, body = fetch(path)

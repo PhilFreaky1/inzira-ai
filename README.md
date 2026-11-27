@@ -148,7 +148,7 @@ Niba ukunda uvicorn: `py -3 -m pip install fastapi uvicorn` hanyuma
 `INZIRA_SIMULATE=1 uvicorn main:app --reload --port 8000`. `main.py` ikoresha Hub imwe,
 nka server isanzwe — nta state ibiri itandukanye.
 
-Environment vars zidashyirwa muri code: `MTN_SMS_ENDPOINT`, `MTN_API_TOKEN`, `HOSPITAL_ER_WEBHOOK`, `INZIRA_DB_FILE`, `INZIRA_USERS_DB`, `INZIRA_ADMIN_EMAIL`, `INZIRA_ADMIN_PASSWORD`, `INZIRA_PUBLIC_DEMO`, `INZIRA_HOST`, `INZIRA_PORT`. Ikarita nyayo irakoresha **Leaflet + OpenStreetMap** nta token (default). Ushaka Mapbox: `INZIRA_MAP_PROVIDER=mapbox` na `INZIRA_MAP_TOKEN=pk....` (browser token, ihindurwa na domain). Amakuru y'ukuri: `INZIRA_GPS_TOKEN` na `INZIRA_TRAFFIC_TOKEN` (ntibishyirwa muri browser). Umurongo w'umuhondo "SIMULATION ONLY" ukurwaho gusa iyo `INZIRA_LIVE_MODE=1`, `INZIRA_SIMULATE=0`, na izo token zombi zishyizweho — ntibyemewe kugeza habonetse uburenganzira bwa RURA/RNP/MININFRA. Nta endpoint yashyizweho, USSD/SMS/ER portals zikora neza muri dashboard (safe no-op).
+Environment vars zidashyirwa muri code: `MTN_SMS_ENDPOINT`, `MTN_API_TOKEN`, `HOSPITAL_ER_WEBHOOK`, `INZIRA_DB_FILE`, `INZIRA_USERS_DB`, `INZIRA_ADMIN_EMAIL`, `INZIRA_ADMIN_PASSWORD`, `INZIRA_PUBLIC_DEMO`, `INZIRA_HOST`, `INZIRA_PORT`. Ikarita nyayo irakoresha **Leaflet yaho + CARTO Dark Matter** (igihugu cyose cy'u Rwanda, nta token). Ushaka Mapbox: `INZIRA_MAP_PROVIDER=mapbox` na `INZIRA_MAP_TOKEN=pk....` (browser token, ihindurwa na domain). Amakuru y'ukuri: `INZIRA_GPS_TOKEN` na `INZIRA_TRAFFIC_TOKEN` (ntibishyirwa muri browser). Umurongo w'umuhondo "SIMULATION ONLY" ukurwaho gusa iyo `INZIRA_LIVE_MODE=1`, `INZIRA_SIMULATE=0`, na izo token zombi zishyizweho — ntibyemewe kugeza habonetse uburenganzira bwa RURA/RNP/MININFRA. Nta endpoint yashyizweho, USSD/SMS/ER portals zikora neza muri dashboard (safe no-op).
 
 ### Konti n'uburenganzira (hybrid)
 
@@ -239,8 +239,9 @@ kugeza smoke test ikozwe kuriyo URL nyayo.
 
 ## Ibiri prototype (sibyo byose byarangiye)
 
-- Ikarita ni **Leaflet + OpenStreetMap** (coordonnees nyayo, nta token). SVG ya
-  schematic iba gusa niba library y'ikarita yabujijwe; si GIS yemewe na RURA.
+- Ikarita ni **Leaflet yaho + CARTO Dark Matter** (coordonnees nyayo, nta token),
+  ifite urugomero rw'u Rwanda (Natural Earth) n'umuhanda wa Kayonza–Kigali. Nta SVG
+  ya schematic; niba library y'ikarita yabujijwe, hagaragara ubutumwa bwo kuburira. Si GIS yemewe na RURA.
 - ANPR ikoresha OCR gusa niba Tesseract yashyizweho; muri demo ikoresha plate y'igereranyo.
 - Login/auth iriho ubu (session + CSRF + RBAC), ariko nta email/SMS verification ya account; email y'iyandikisha ntizapimwa kuri SMTP. TLS ni itandukaniro rya reverse proxy kuri deployment.
 - LoRa 433 MHz n'uburebure bwa antenna bigomba gupimwa mu kibuga (Kigali ifite inyubako nyinshi).

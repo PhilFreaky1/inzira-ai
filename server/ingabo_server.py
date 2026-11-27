@@ -886,6 +886,7 @@ class Handler(BaseHTTPRequestHandler):
             "/styles.css": ("styles.css", "text/css; charset=utf-8"),
             "/vendor/leaflet.js": ("vendor/leaflet.js", "text/javascript; charset=utf-8"),
             "/vendor/leaflet.css": ("vendor/leaflet.css", "text/css; charset=utf-8"),
+            "/vendor/rwanda.geo.json": ("vendor/rwanda.geo.json", "application/json; charset=utf-8"),
             "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json; charset=utf-8"),
             "/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
             "/icon.svg": ("icon.svg", "image/svg+xml"),

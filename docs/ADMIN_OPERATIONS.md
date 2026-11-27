@@ -98,8 +98,11 @@ enabled only on the on-site Raspberry Pi / local server next to the gateway.
 ### Real map (no token needed by default)
 
 `/api/config` tells the browser which map to load. The default is
-**Leaflet + OpenStreetMap**: real geography of Kayonza → Rwamagana → Kacyiru →
-Kigali CBD → Nyarugenge, with attribution, no API key. To use Mapbox instead:
+**locally vendored Leaflet + CARTO Dark Matter**: the real map of Rwanda with a
+Natural Earth boundary and the Kayonza → Rwamagana → Kacyiru → Kigali CBD
+corridor inside it, with attribution, no API key. The **Rwanda view / Corridor
+view** button switches between the whole country and the operational route. To
+use Mapbox instead:
 
 ```powershell
 $env:INZIRA_MAP_PROVIDER = "mapbox"      # or "google"

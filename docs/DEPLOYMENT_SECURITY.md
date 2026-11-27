@@ -230,9 +230,9 @@ folder, and back them up encrypted.
   endpoints: they require `INZIRA_GPS_TOKEN` / `INZIRA_TRAFFIC_TOKEN`, validate
   coordinates/PCU and are rate-limited. Keep those tokens server-side only;
   the browser config at `/api/config` never contains them.
-- The default map is Leaflet + CARTO Dark Matter tiles (real geography, no key;
-  OSM data and CARTO tiles are both attributed in the map). Mapbox / Google
-  origins are added to CSP only when selected; Leaflet adds `unpkg.com` and
+- The default map is locally vendored Leaflet + CARTO Dark Matter tiles (real
+  geography of Rwanda, no key; OSM data, CARTO and Natural Earth are attributed).
+  Mapbox / Google origins are added to CSP only when selected; Leaflet adds
   `basemaps.cartocdn.com` only.
 - `requirements.txt` intentionally contains only `fastapi`, `uvicorn` and
   `pydantic` for Render. Camera/YOLO packages stay in `requirements-vision.txt`.

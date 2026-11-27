@@ -23,10 +23,10 @@ with a small closed group.
    decision: no GPS hardware yet). When the pilot devices arrive, set it and
    send real positions to `/api/gps` every second. Keep `INZIRA_NO_UDP=0`
    **only** on the local machine that can reach UDP 5005.
-3. The real map runs by default (Leaflet + OpenStreetMap, no token). For
+3. The real map runs by default (local Leaflet + CARTO Dark Matter, no token),
+   showing all of Rwanda with the Kayonza–Rwamagana–Kigali corridor inside it. For
    Mapbox, set `INZIRA_MAP_PROVIDER=mapbox` + `INZIRA_MAP_TOKEN=pk....`
-   (domain-restricted public token). Operators then see actual Kayonza–
-   Rwamagana–Kigali road geometry instead of the schematic grid.
+   (domain-restricted public token). No schematic grid is used.
 4. Create and verify accounts (see `docs/ADMIN_OPERATIONS.md`). Never share
    one account between drivers.
 5. Run the smoke test: `py -3 scripts/smoke_test.py https://<pilot-url>`.

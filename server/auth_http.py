@@ -83,11 +83,9 @@ def _csp() -> str:
         style += ["https://maps.googleapis.com"]
         connect += ["https://maps.googleapis.com"]
         images += ["https://maps.googleapis.com", "https://maps.gstatic.com"]
-    else:  # Leaflet + CARTO Dark Matter: real geography, no API key required.
-        script += ["https://unpkg.com"]
-        style += ["https://unpkg.com"]
+    else:  # Local Leaflet + CARTO Dark Matter: real geography, no API key required.
         connect += ["https://basemaps.cartocdn.com", "https://*.basemaps.cartocdn.com"]
-        images += ["https://basemaps.cartocdn.com", "https://*.basemaps.cartocdn.com", "https://unpkg.com"]
+        images += ["https://basemaps.cartocdn.com", "https://*.basemaps.cartocdn.com"]
     return (
         "default-src 'self'; "
         "script-src " + " ".join(script) + "; "

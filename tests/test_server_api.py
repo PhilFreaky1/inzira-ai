@@ -310,6 +310,10 @@ class HttpRouteTests(unittest.TestCase):
         self.assertIn(config["map_provider"], ("leaflet", "mapbox", "google"))
         self.assertFalse(config["live_mode"])
 
+        with self.opener.open(self.base + "/vendor/rwanda.geo.json") as response:
+            boundary = json.loads(response.read().decode("utf-8"))
+        self.assertEqual(boundary["features"][0]["properties"]["name"], "Rwanda")
+
         with self._post("/api/ussd", {"text": "*801*2#", "msisdn": "0788000000"}) as response:
             ussd = json.loads(response.read().decode("utf-8"))
         self.assertIn("King Faisal", ussd["response"])

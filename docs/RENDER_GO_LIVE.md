@@ -56,7 +56,7 @@ Blueprint yamaze gushyiramo:
 | Health check | `/api/health` |
 | Demo | `INZIRA_PUBLIC_DEMO=1`, `INZIRA_SIMULATE=1` |
 | Network | `INZIRA_NO_UDP=1` (Render nta multicast UDP) |
-| Map | `INZIRA_MAP_PROVIDER=leaflet` (OSM, nta token) |
+| Map | `INZIRA_MAP_PROVIDER=leaflet` (local Leaflet + CARTO, nta token) |
 | Admin | `admin@inzira.local` + password yakozwe na Render |
 
 **Admin password:** Render Dashboard → service → **Environment** →
@@ -122,7 +122,9 @@ RESULT: ALL OK
 
 Muri browser kandi:
 
-- `.leaflet-container` igaragara, schematic `#map` yihishe, console errors `0`.
+- `.leaflet-container` igaragara, `#map` ifite uburebure bwa `440px`, urugomero
+  rw'u Rwanda n'umuhanda biragaragara, buto `🇷🇼 Rwanda view` / `🚑 Corridor view`
+  ihindura uburyo bwo kureba, console errors `0`.
 - `Selected: AMB_02`, nta `AMB_02` yigenga, nta `Emeraency`, nta `RAD 265 K`.
 - Topbar telemetry `11px`, `white-space: nowrap`, nta gongana.
 - `register → login → /api/auth/me` ikora; role y'iyandikisha ni `Public User`.
